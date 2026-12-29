@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tri-Planetary Gear System — Sync &amp; Bellows</title>
+  <title>Timed Furnace Pressure Challenge</title>
   <style>
     :root {
       --bg-deep: #060812;
@@ -11,9 +11,8 @@
       --border-glow: rgba(130, 170, 255, 0.25);
       --text-main: #e8eefc;
       --text-muted: #8b9bb8;
+      --accent-gold: #f5b942;
       --accent-cyan: #4deeea;
-      --accent-amber: #f5b942;
-      --accent-magenta: #e879f9;
       --accent-emerald: #36e29b;
       --accent-crimson: #ff4d6d;
     }
@@ -46,7 +45,7 @@
       font-size: 1.65rem;
       letter-spacing: 0.12em;
       text-transform: uppercase;
-      background: linear-gradient(90deg, #4deeea, #f5b942, #e879f9);
+      background: linear-gradient(90deg, #f5b942, #ff4d6d, #4deeea);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -62,10 +61,10 @@
       grid-template-columns: 1fr 300px;
       gap: 18px;
       width: 100%;
-      max-width: 1080px;
+      max-width: 1060px;
     }
 
-    @media (max-width: 880px) {
+    @media (max-width: 860px) {
       .layout {
         grid-template-columns: 1fr;
       }
@@ -80,9 +79,9 @@
       box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6);
     }
 
-    canvas#gearCanvas {
+    canvas#forgeCanvas {
       width: 100%;
-      height: 500px;
+      height: 460px;
       display: block;
     }
 
@@ -103,19 +102,19 @@
       padding: 5px 12px;
       border-radius: 999px;
       font-size: 0.78rem;
-      color: var(--accent-amber);
+      color: var(--accent-gold);
       letter-spacing: 0.06em;
     }
 
-    .sound-btn {
-      pointer-events: auto;
-      background: rgba(10, 13, 28, 0.82);
-      border: 1px solid var(--border-glow);
-      color: var(--text-main);
-      padding: 5px 12px;
+    .timer-badge {
+      background: rgba(10, 13, 28, 0.88);
+      border: 1px solid var(--accent-cyan);
+      padding: 6px 14px;
       border-radius: 999px;
-      font-size: 0.78rem;
-      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-cyan);
     }
 
     .controls-panel {
@@ -157,26 +156,38 @@
     }
 
     .track {
-      height: 14px;
+      position: relative;
+      height: 16px;
       background: #12162b;
       border-radius: 999px;
       overflow: hidden;
       border: 1px solid rgba(255, 255, 255, 0.1);
     }
 
+    .danger-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: 0;
+      width: 22%;
+      background: rgba(255, 77, 109, 0.28);
+      border-left: 2px solid var(--accent-crimson);
+      z-index: 2;
+    }
+
     .fill {
       height: 100%;
       width: 0%;
       border-radius: 999px;
-      transition: width 0.06s linear;
+      transition: width 0.05s linear;
     }
 
-    .fill-sync {
-      background: linear-gradient(90deg, #0ea5e9, #36e29b);
+    .fill-temp {
+      background: linear-gradient(90deg, #3b82f6, #f59e0b, #ff4d6d);
     }
 
-    .fill-hold {
-      background: linear-gradient(90deg, #f5b942, #36e29b);
+    .fill-press {
+      background: linear-gradient(90deg, #0ea5e9, #4deeea);
     }
 
     .status-text {
@@ -186,46 +197,58 @@
       text-align: right;
     }
 
-    .arm-btn {
-      padding: 12px 10px;
-      border-radius: 10px;
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      padding: 14px 8px;
+      border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(20, 26, 52, 0.9);
-      color: var(--text-main);
       font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
       align-items: center;
-      transition: transform 0.08s, border-color 0.2s;
+      gap: 3px;
+      transition: transform 0.08s;
     }
 
-    .arm-btn:active {
-      transform: scale(0.97);
+    .ctrl-btn:active,
+    .ctrl-btn.active {
+      transform: scale(0.96);
     }
 
-    .arm-1 { border-left: 4px solid var(--accent-cyan); }
-    .arm-2 { border-left: 4px solid var(--accent-amber); }
-    .arm-3 { border-left: 4px solid var(--accent-magenta); }
+    .ctrl-btn span.sub {
+      font-size: 0.68rem;
+      font-weight: 400;
+      opacity: 0.8;
+    }
 
-    .arm-btn span.key {
-      font-size: 0.7rem;
-      color: var(--text-muted);
-      background: rgba(255, 255, 255, 0.08);
-      padding: 2px 7px;
-      border-radius: 6px;
+    .btn-pump {
+      background: linear-gradient(145deg, #7c2d12, #451a03);
+      color: #fde68a;
+      border-color: rgba(245, 185, 66, 0.45);
+    }
+
+    .btn-vent {
+      background: linear-gradient(145deg, #0c4a6e, #082f49);
+      color: #bae6fd;
+      border-color: rgba(77, 238, 234, 0.45);
     }
 
     .hints {
-      font-size: 0.72rem;
+      font-size: 0.73rem;
       color: var(--text-muted);
       line-height: 1.45;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
       padding-top: 8px;
     }
 
-    .overlay-complete {
+    .overlay-result {
       position: absolute;
       inset: 0;
       background: rgba(6, 8, 18, 0.88);
@@ -239,19 +262,18 @@
       z-index: 10;
     }
 
-    .overlay-complete.visible {
+    .overlay-result.visible {
       display: flex;
     }
 
-    .overlay-complete h2 {
+    .overlay-result h2 {
       font-size: 1.8rem;
-      color: var(--accent-emerald);
       letter-spacing: 0.1em;
       text-transform: uppercase;
       margin-bottom: 8px;
     }
 
-    .overlay-complete p {
+    .overlay-result p {
       color: var(--text-main);
       max-width: 380px;
       margin-bottom: 18px;
@@ -262,7 +284,7 @@
       background: linear-gradient(90deg, #10b981, #06b6d4);
       color: #041014;
       border: none;
-      padding: 11px 24px;
+      padding: 12px 26px;
       border-radius: 999px;
       font-weight: 700;
       cursor: pointer;
@@ -271,174 +293,128 @@
 </head>
 <body>
   <div class="header">
-    <h1>Tri-Planetary Gear System</h1>
-    <p>Control all three planetary arms and bellows without mechanical collision to synchronize the machine</p>
+    <h1>Timed Furnace Pressure Challenge</h1>
+    <p>Control bellows pressure against rapidly changing heat and moving gears before time runs out</p>
   </div>
 
   <div class="layout">
     <div class="canvas-card">
       <div class="top-overlay">
-        <div class="badge" id="phaseBadge">PHASE 1: TRI-ARM SYNC</div>
-        <button class="sound-btn" id="soundBtn" type="button">Sound: ON</button>
+        <div class="badge" id="phaseBadge">PHASE 1: PRESSURE SURGE</div>
+        <div class="timer-badge" id="timerBadge">30.0s</div>
       </div>
-      <canvas id="gearCanvas" width="740" height="500"></canvas>
+      <canvas id="forgeCanvas" width="740" height="460"></canvas>
 
-      <div class="overlay-complete" id="completeOverlay">
-        <h2>Phase Complete</h2>
-        <p id="completeMsg">All three planetary arms are synchronized with zero active collisions!</p>
-        <button class="btn-reset" id="resetBtn" type="button">Next Phase</button>
+      <div class="overlay-result" id="resultOverlay">
+        <h2 id="resultTitle">Phase Complete</h2>
+        <p id="resultMsg">You survived the surge without overheating the furnace!</p>
+        <button class="btn-reset" id="resetBtn" type="button">Play Again</button>
       </div>
     </div>
 
     <div class="controls-panel">
-      <!-- Synchronization -->
+      <!-- Temperature Meter -->
       <div class="meter-box">
         <div class="meter-header">
-          <span class="meter-label">Tri-Arm Sync</span>
-          <span class="meter-value" id="syncVal">0%</span>
+          <span class="meter-label">Furnace Temperature</span>
+          <span class="meter-value" id="tempVal">1400 K</span>
         </div>
-        <div class="track"><div class="fill fill-sync" id="syncFill"></div></div>
-        <div class="status-text" id="syncStatus" style="color: #f5b942;">Adjust Arms to Align</div>
+        <div class="track">
+          <div class="danger-zone" title="Overheat Danger Zone!"></div>
+          <div class="fill fill-temp" id="tempFill"></div>
+        </div>
+        <div class="status-text" id="tempStatus" style="color: #36e29b;">Safe Operating Heat</div>
       </div>
 
-      <!-- Hold Sync Progress -->
+      <!-- Bellows Pressure -->
       <div class="meter-box">
         <div class="meter-header">
-          <span class="meter-label">Sync Lock</span>
-          <span class="meter-value" id="holdVal">0.0 / 3.0s</span>
+          <span class="meter-label">Bellows Pressure</span>
+          <span class="meter-value" id="pressVal">50%</span>
         </div>
-        <div class="track"><div class="fill fill-hold" id="holdFill"></div></div>
-      </div>
-
-      <!-- Collisions -->
-      <div class="meter-box">
-        <div class="meter-header">
-          <span class="meter-label">Mechanical Collisions</span>
-          <span class="meter-value" id="colVal" style="color: #36e29b;">0</span>
+        <div class="track">
+          <div class="fill fill-press" id="pressFill"></div>
         </div>
       </div>
 
-      <!-- Arm Controls -->
-      <button class="arm-btn arm-1" id="nudge1Btn" type="button">
-        <span>Nudge Arm 1 (Cyan)</span>
-        <span class="key">[1] / [Q]</span>
-      </button>
-      <button class="arm-btn arm-2" id="nudge2Btn" type="button">
-        <span>Nudge Arm 2 (Amber)</span>
-        <span class="key">[2] / [W]</span>
-      </button>
-      <button class="arm-btn arm-3" id="nudge3Btn" type="button">
-        <span>Nudge Arm 3 (Magenta)</span>
-        <span class="key">[3] / [E]</span>
-      </button>
+      <!-- Controls -->
+      <div class="btn-row">
+        <button class="ctrl-btn btn-pump" id="pumpBtn" type="button">
+          <span>Pump Air</span>
+          <span class="sub">Hold [W] / [Up]</span>
+        </button>
+        <button class="ctrl-btn btn-vent" id="ventBtn" type="button">
+          <span>Vent Pressure</span>
+          <span class="sub">Hold [S] / [Down]</span>
+        </button>
+      </div>
 
       <div class="hints">
-        <strong>Instructions:</strong><br />
-        1. Nudge each planetary arm (`Q`, `W`, `E`) so all three bellows pump at the same phase.<br />
-        2. Keep arm cranks away from colliding with each other.<br />
-        3. Maintain <strong>≥ 88% Sync</strong> for <strong>3.0s</strong> to complete the phase.
+        <strong>Objective:</strong><br />
+        1. Survive for <strong>30.0 seconds</strong> while heat surges rapidly.<br />
+        2. Use <strong>Vent Pressure (`S`)</strong> to drop heat before it hits <strong>2800 K</strong> (Overheat!).<br />
+        3. Use <strong>Pump Air (`W`)</strong> to maintain pressure and gear momentum.
       </div>
     </div>
   </div>
 
   <script>
     (() => {
-      const canvas = document.getElementById('gearCanvas');
+      const canvas = document.getElementById('forgeCanvas');
       const ctx = canvas.getContext('2d');
 
-      const syncValEl = document.getElementById('syncVal');
-      const syncFillEl = document.getElementById('syncFill');
-      const syncStatusEl = document.getElementById('syncStatus');
-      const holdValEl = document.getElementById('holdVal');
-      const holdFillEl = document.getElementById('holdFill');
-      const colValEl = document.getElementById('colVal');
-      const completeOverlay = document.getElementById('completeOverlay');
-      const completeMsg = document.getElementById('completeMsg');
-      const phaseBadge = document.getElementById('phaseBadge');
-      const soundBtn = document.getElementById('soundBtn');
+      const timerBadge = document.getElementById('timerBadge');
+      const tempVal = document.getElementById('tempVal');
+      const tempFill = document.getElementById('tempFill');
+      const tempStatus = document.getElementById('tempStatus');
+      const pressVal = document.getElementById('pressVal');
+      const pressFill = document.getElementById('pressFill');
+      const pumpBtn = document.getElementById('pumpBtn');
+      const ventBtn = document.getElementById('ventBtn');
+      const resultOverlay = document.getElementById('resultOverlay');
+      const resultTitle = document.getElementById('resultTitle');
+      const resultMsg = document.getElementById('resultMsg');
       const resetBtn = document.getElementById('resetBtn');
 
-      const nudge1Btn = document.getElementById('nudge1Btn');
-      const nudge2Btn = document.getElementById('nudge2Btn');
-      const nudge3Btn = document.getElementById('nudge3Btn');
+      const MIN_TEMP = 300;
+      const MAX_TEMP = 2800; // Overheat limit!
+      const DURATION = 30.0;
 
-      const REQUIRED_HOLD = 3.0;
-      const ARMS = [
-        { name: 'Arm 1', baseAngle: -Math.PI / 2, color: '#4deeea', phase: 0.0, crankX: 0, crankY: 0 },
-        { name: 'Arm 2', baseAngle: Math.PI / 6, color: '#f5b942', phase: 2.1, crankX: 0, crankY: 0 },
-        { name: 'Arm 3', baseAngle: (5 * Math.PI) / 6, color: '#e879f9', phase: 4.0, crankX: 0, crankY: 0 },
-      ];
+      let timeLeft = DURATION;
+      let temp = 1400;
+      let pressure = 50;
+      let pumping = false;
+      let venting = false;
+      let gearAngle = 0;
+      let gameOver = false;
+      let surgeTimer = 0;
+      let surgeRate = 90;
 
-      let phase = 1;
-      let sunAngle = 0;
-      let holdTime = 0;
-      let collisions = 0;
-      let collisionCooldown = 0;
-      let flashTimer = 0;
-      let phaseComplete = false;
-      let soundEnabled = true;
-      let audioCtx = null;
-
-      function initAudio() {
-        if (!audioCtx && soundEnabled) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (AC) audioCtx = new AC();
-        }
-      }
-
-      function playTone(freq, dur, type = 'sine', vol = 0.12) {
-        if (!soundEnabled || !audioCtx) return;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.value = freq;
-        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + dur);
-      }
-
-      function angleDiff(a, b) {
-        let d = Math.abs((a - b) % (Math.PI * 2));
-        if (d > Math.PI) d = Math.PI * 2 - d;
-        return d;
-      }
-
-      function nudgeArm(i) {
-        initAudio();
-        if (phaseComplete) return;
-        ARMS[i].phase += 0.35;
-        playTone(320 + i * 90, 0.08, 'triangle', 0.08);
-      }
-
-      nudge1Btn.addEventListener('click', () => nudgeArm(0));
-      nudge2Btn.addEventListener('click', () => nudgeArm(1));
-      nudge3Btn.addEventListener('click', () => nudgeArm(2));
-
-      window.addEventListener('keydown', (e) => {
-        if (e.code === 'Digit1' || e.code === 'KeyQ') nudgeArm(0);
-        if (e.code === 'Digit2' || e.code === 'KeyW') nudgeArm(1);
-        if (e.code === 'Digit3' || e.code === 'KeyE') nudgeArm(2);
+      pumpBtn.addEventListener('pointerdown', () => { pumping = true; pumpBtn.classList.add('active'); });
+      ventBtn.addEventListener('pointerdown', () => { venting = true; ventBtn.classList.add('active'); });
+      window.addEventListener('pointerup', () => {
+        pumping = false; venting = false;
+        pumpBtn.classList.remove('active');
+        ventBtn.classList.remove('active');
       });
 
-      soundBtn.addEventListener('click', () => {
-        soundEnabled = !soundEnabled;
-        soundBtn.textContent = soundEnabled ? 'Sound: ON' : 'Sound: OFF';
-        if (soundEnabled) initAudio();
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'KeyW' || e.code === 'ArrowUp') { pumping = true; pumpBtn.classList.add('active'); }
+        if (e.code === 'KeyS' || e.code === 'ArrowDown') { venting = true; ventBtn.classList.add('active'); }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (e.code === 'KeyW' || e.code === 'ArrowUp') { pumping = false; pumpBtn.classList.remove('active'); }
+        if (e.code === 'KeyS' || e.code === 'ArrowDown') { venting = false; ventBtn.classList.remove('active'); }
       });
 
       resetBtn.addEventListener('click', () => {
-        phase += 1;
-        ARMS[0].phase = 0;
-        ARMS[1].phase = 1.6 + Math.random() * 1.4;
-        ARMS[2].phase = 3.6 + Math.random() * 1.4;
-        holdTime = 0;
-        collisions = 0;
-        phaseComplete = false;
-        completeOverlay.classList.remove('visible');
-        phaseBadge.textContent = `PHASE ${phase}: TRI-ARM SYNC`;
+        timeLeft = DURATION;
+        temp = 1400;
+        pressure = 50;
+        gameOver = false;
+        surgeTimer = 0;
+        resultOverlay.classList.remove('visible');
       });
 
       let lastTime = performance.now();
@@ -451,130 +427,108 @@
       }
 
       function update(dt) {
-        sunAngle += 0.85 * dt;
-        if (collisionCooldown > 0) collisionCooldown -= dt;
-        if (flashTimer > 0) flashTimer = Math.max(0, flashTimer - dt);
+        if (!gameOver) {
+          timeLeft = Math.max(0, timeLeft - dt);
+          surgeTimer += dt;
 
-        if (!phaseComplete) {
-          ARMS.forEach((arm) => { arm.phase += 1.25 * dt; });
-        }
+          // Rapidly shifting heat surges
+          surgeRate = 120 + Math.sin(surgeTimer * 2.4) * 190 + Math.cos(surgeTimer * 1.1) * 90;
 
-        const cx = 370;
-        const cy = 250;
-        const gearDist = 115;
+          if (pumping) {
+            pressure = Math.min(100, pressure + 68 * dt);
+            temp += 210 * dt;
+          }
+          if (venting) {
+            pressure = Math.max(0, pressure - 78 * dt);
+            temp -= 310 * dt;
+          }
 
-        ARMS.forEach((arm) => {
-          const gx = cx + Math.cos(arm.baseAngle) * gearDist;
-          const gy = cy + Math.sin(arm.baseAngle) * gearDist;
-          arm.gx = gx;
-          arm.gy = gy;
-          arm.crankX = gx + Math.cos(arm.phase) * 28;
-          arm.crankY = gy + Math.sin(arm.phase) * 28;
-        });
+          // Natural pressure & surge interaction
+          temp += (surgeRate + (pressure - 40) * 1.6) * dt;
+          temp = Math.max(MIN_TEMP, temp);
 
-        // Check mechanical collision between any pair of arm crank tips
-        if (!phaseComplete && collisionCooldown <= 0) {
-          for (let i = 0; i < 3; i++) {
-            for (let j = i + 1; j < 3; j++) {
-              const dist = Math.hypot(ARMS[i].crankX - ARMS[j].crankX, ARMS[i].crankY - ARMS[j].crankY);
-              if (dist < 42) {
-                collisions++;
-                collisionCooldown = 1.2;
-                flashTimer = 0.35;
-                holdTime = 0;
-                playTone(130, 0.28, 'sawtooth', 0.14);
-              }
-            }
+          const gearSpeed = 0.6 + (temp / MAX_TEMP) * 3.2;
+          gearAngle += gearSpeed * dt;
+
+          if (temp >= MAX_TEMP) {
+            gameOver = true;
+            resultTitle.textContent = 'Furnace Overheated!';
+            resultTitle.style.color = '#ff4d6d';
+            resultMsg.textContent = `Temperature exceeded 2800 K with ${timeLeft.toFixed(1)}s remaining. Try venting earlier!`;
+            resultOverlay.classList.add('visible');
+          } else if (timeLeft <= 0) {
+            gameOver = true;
+            resultTitle.textContent = 'Phase Complete!';
+            resultTitle.style.color = '#36e29b';
+            resultMsg.textContent = `You controlled the bellows pressure and survived all 30.0s without overheating!`;
+            resultOverlay.classList.add('visible');
           }
         }
 
-        // Compute synchronization across all 3 arms
-        const d01 = angleDiff(ARMS[0].phase, ARMS[1].phase);
-        const d12 = angleDiff(ARMS[1].phase, ARMS[2].phase);
-        const d02 = angleDiff(ARMS[0].phase, ARMS[2].phase);
-        const maxDiff = Math.max(d01, d12, d02);
-        const sync = Math.max(0, 1 - maxDiff / Math.PI);
-        const syncPct = Math.round(sync * 100);
+        // UI Updates
+        timerBadge.textContent = `${timeLeft.toFixed(1)}s`;
+        tempVal.textContent = `${Math.round(temp)} K`;
+        tempFill.style.width = `${Math.min(100, ((temp - MIN_TEMP) / (MAX_TEMP - MIN_TEMP)) * 100).toFixed(1)}%`;
 
-        if (!phaseComplete) {
-          if (syncPct >= 88) {
-            holdTime = Math.min(REQUIRED_HOLD, holdTime + dt);
-            if (holdTime >= REQUIRED_HOLD) {
-              phaseComplete = true;
-              completeMsg.textContent = `Phase ${phase} complete! All three arms synchronized with ${collisions} collision(s).`;
-              completeOverlay.classList.add('visible');
-              playTone(660, 0.4, 'triangle', 0.15);
-            }
-          } else {
-            holdTime = Math.max(0, holdTime - dt * 0.5);
-          }
-        }
-
-        // Update UI
-        syncValEl.textContent = `${syncPct}%`;
-        syncFillEl.style.width = `${syncPct}%`;
-        if (syncPct >= 88) {
-          syncStatusEl.textContent = 'In Sync! Holding Lock...';
-          syncStatusEl.style.color = '#36e29b';
+        if (temp > 2250) {
+          tempStatus.textContent = 'WARNING: Near Overheat!';
+          tempStatus.style.color = '#ff4d6d';
         } else {
-          syncStatusEl.textContent = 'Adjust Arms to Align';
-          syncStatusEl.style.color = '#f5b942';
+          tempStatus.textContent = 'Safe Operating Heat';
+          tempStatus.style.color = '#36e29b';
         }
 
-        holdValEl.textContent = `${holdTime.toFixed(1)} / ${REQUIRED_HOLD.toFixed(1)}s`;
-        holdFillEl.style.width = `${((holdTime / REQUIRED_HOLD) * 100).toFixed(1)}%`;
-
-        colValEl.textContent = collisions;
-        colValEl.style.color = collisions > 0 ? '#ff4d6d' : '#36e29b';
+        pressVal.textContent = `${Math.round(pressure)}%`;
+        pressFill.style.width = `${pressure.toFixed(1)}%`;
       }
 
       function render() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        if (flashTimer > 0) {
-          ctx.fillStyle = `rgba(255, 77, 109, ${flashTimer * 0.5})`;
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-        }
+        // Moving interlocking gears
+        drawGear(200, 180, 56, 14, gearAngle, '#f5b942', '#1e1b2e');
+        drawGear(302, 225, 42, 10, -gearAngle * 1.35, '#4deeea', '#0f172a');
+        drawGear(540, 180, 52, 12, gearAngle * 1.1, '#e879f9', '#1e1b4b');
 
-        const cx = 370;
-        const cy = 250;
+        // Central Furnace Hearth
+        const heatRatio = Math.max(0, Math.min(1, (temp - MIN_TEMP) / (MAX_TEMP - MIN_TEMP)));
+        const glow = ctx.createRadialGradient(370, 340, 12, 370, 340, 90 + heatRatio * 120);
+        glow.addColorStop(0, `rgba(255, ${Math.floor(150 - heatRatio * 90)}, 50, ${0.35 + heatRatio * 0.55})`);
+        glow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(370, 340, 210, 0, Math.PI * 2);
+        ctx.fill();
 
-        // Central Gear
-        drawGear(cx, cy, 58, 16, sunAngle, '#f5b942', '#1e1b2e');
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = heatRatio > 0.78 ? '#ff4d6d' : '#475569';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(245, 330, 250, 75, 10);
+        ctx.fill();
+        ctx.stroke();
 
-        // 3 Planetary Gears, Arms, and Bellows
-        ARMS.forEach((arm) => {
-          drawGear(arm.gx, arm.gy, 38, 10, -sunAngle * 1.6, arm.color, '#0f172a');
+        ctx.fillStyle = `rgb(${Math.floor(90 + heatRatio * 165)}, ${Math.floor(120 - heatRatio * 80)}, 40)`;
+        ctx.beginPath();
+        ctx.ellipse(370, 330, 88, 16, 0, 0, Math.PI * 2);
+        ctx.fill();
 
-          // Bellows positioned radially outward
-          const bx = cx + Math.cos(arm.baseAngle) * 205;
-          const by = cy + Math.sin(arm.baseAngle) * 205;
+        // Bellows on left
+        const bHeight = 46 - (pressure / 100) * 20;
+        ctx.fillStyle = '#2b1d3d';
+        ctx.strokeStyle = '#7c3aed';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(95, 355 - bHeight, 75, bHeight, 8);
+        ctx.fill();
+        ctx.stroke();
 
-          // Connecting Arm Rod
-          ctx.strokeStyle = '#cbd5e1';
-          ctx.lineWidth = 5;
-          ctx.beginPath();
-          ctx.moveTo(arm.crankX, arm.crankY);
-          ctx.lineTo(bx, by);
-          ctx.stroke();
-
-          // Crank Pin
-          ctx.fillStyle = arm.color;
-          ctx.beginPath();
-          ctx.arc(arm.crankX, arm.crankY, 6, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Bellows Chamber
-          const compress = (Math.sin(arm.phase) + 1) * 0.5;
-          const size = 28 - compress * 10;
-          ctx.fillStyle = '#2b1d3d';
-          ctx.strokeStyle = arm.color;
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.roundRect(bx - size, by - size * 0.7, size * 2, size * 1.4, 6);
-          ctx.fill();
-          ctx.stroke();
-        });
+        ctx.strokeStyle = '#b48a3e';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(170, 355);
+        ctx.lineTo(245, 355);
+        ctx.stroke();
       }
 
       function drawGear(x, y, radius, teeth, angle, strokeCol, fillCol) {
