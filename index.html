@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Timed Furnace Pressure Challenge</title>
+  <title>Broken Celestial Machine — Repair &amp; Restore</title>
   <style>
     :root {
       --bg-deep: #060812;
@@ -13,6 +13,7 @@
       --text-muted: #8b9bb8;
       --accent-gold: #f5b942;
       --accent-cyan: #4deeea;
+      --accent-magenta: #e879f9;
       --accent-emerald: #36e29b;
       --accent-crimson: #ff4d6d;
     }
@@ -45,7 +46,7 @@
       font-size: 1.65rem;
       letter-spacing: 0.12em;
       text-transform: uppercase;
-      background: linear-gradient(90deg, #f5b942, #ff4d6d, #4deeea);
+      background: linear-gradient(90deg, #f5b942, #4deeea, #e879f9);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -56,202 +57,102 @@
       margin-top: 4px;
     }
 
-    .layout {
-      display: grid;
-      grid-template-columns: 1fr 300px;
-      gap: 18px;
-      width: 100%;
-      max-width: 1060px;
-    }
-
-    @media (max-width: 860px) {
-      .layout {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .canvas-card {
+    .shell {
       position: relative;
+      width: 100%;
+      max-width: 860px;
       background: var(--bg-panel);
       border: 1px solid var(--border-glow);
       border-radius: 16px;
       overflow: hidden;
-      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.65);
     }
 
-    canvas#forgeCanvas {
-      width: 100%;
-      height: 460px;
-      display: block;
-    }
-
-    .top-overlay {
-      position: absolute;
-      top: 12px;
-      left: 16px;
-      right: 16px;
+    .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      pointer-events: none;
-    }
-
-    .badge {
-      background: rgba(10, 13, 28, 0.82);
-      border: 1px solid rgba(245, 185, 66, 0.35);
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      color: var(--accent-gold);
-      letter-spacing: 0.06em;
-    }
-
-    .timer-badge {
-      background: rgba(10, 13, 28, 0.88);
-      border: 1px solid var(--accent-cyan);
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 1rem;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      color: var(--accent-cyan);
-    }
-
-    .controls-panel {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-glow);
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
+      padding: 12px 18px;
+      background: rgba(8, 11, 24, 0.78);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       gap: 12px;
-      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+      flex-wrap: wrap;
     }
 
-    .meter-box {
-      background: rgba(7, 9, 20, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 12px;
-      padding: 10px 12px;
-    }
-
-    .meter-header {
+    .stats {
       display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 6px;
-    }
-
-    .meter-label {
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
+      gap: 18px;
+      font-size: 0.85rem;
       color: var(--text-muted);
     }
 
-    .meter-value {
-      font-size: 1.15rem;
-      font-weight: 700;
+    .stats strong {
+      color: var(--text-main);
       font-variant-numeric: tabular-nums;
     }
 
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: var(--accent-emerald);
+      font-weight: 700;
+    }
+
     .track {
-      position: relative;
-      height: 16px;
+      width: 140px;
+      height: 10px;
       background: #12162b;
       border-radius: 999px;
       overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .danger-zone {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      right: 0;
-      width: 22%;
-      background: rgba(255, 77, 109, 0.28);
-      border-left: 2px solid var(--accent-crimson);
-      z-index: 2;
+      border: 1px solid rgba(255, 255, 255, 0.12);
     }
 
     .fill {
       height: 100%;
       width: 0%;
-      border-radius: 999px;
-      transition: width 0.05s linear;
+      background: linear-gradient(90deg, #f5b942, #36e29b);
+      transition: width 0.2s ease;
     }
 
-    .fill-temp {
-      background: linear-gradient(90deg, #3b82f6, #f59e0b, #ff4d6d);
-    }
-
-    .fill-press {
-      background: linear-gradient(90deg, #0ea5e9, #4deeea);
-    }
-
-    .status-text {
-      margin-top: 5px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      text-align: right;
-    }
-
-    .btn-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .ctrl-btn {
-      padding: 14px 8px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      font-size: 0.85rem;
-      font-weight: 700;
+    canvas#machineCanvas {
+      width: 100%;
+      height: 490px;
+      display: block;
       cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      transition: transform 0.08s;
     }
 
-    .ctrl-btn:active,
-    .ctrl-btn.active {
-      transform: scale(0.96);
-    }
-
-    .ctrl-btn span.sub {
-      font-size: 0.68rem;
-      font-weight: 400;
-      opacity: 0.8;
-    }
-
-    .btn-pump {
-      background: linear-gradient(145deg, #7c2d12, #451a03);
-      color: #fde68a;
-      border-color: rgba(245, 185, 66, 0.45);
-    }
-
-    .btn-vent {
-      background: linear-gradient(145deg, #0c4a6e, #082f49);
-      color: #bae6fd;
-      border-color: rgba(77, 238, 234, 0.45);
-    }
-
-    .hints {
-      font-size: 0.73rem;
-      color: var(--text-muted);
-      line-height: 1.45;
+    .status-bar {
+      padding: 10px 18px;
+      background: rgba(8, 11, 24, 0.82);
       border-top: 1px solid rgba(255, 255, 255, 0.08);
-      padding-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
     }
 
-    .overlay-result {
+    #statusMsg {
+      color: var(--accent-gold);
+      font-weight: 600;
+    }
+
+    .btn {
+      background: rgba(24, 31, 60, 0.9);
+      border: 1px solid var(--border-glow);
+      color: var(--text-main);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .overlay-complete {
       position: absolute;
       inset: 0;
-      background: rgba(6, 8, 18, 0.88);
+      background: rgba(6, 8, 18, 0.86);
       backdrop-filter: blur(8px);
       display: none;
       flex-direction: column;
@@ -262,279 +163,325 @@
       z-index: 10;
     }
 
-    .overlay-result.visible {
+    .overlay-complete.visible {
       display: flex;
     }
 
-    .overlay-result h2 {
-      font-size: 1.8rem;
+    .overlay-complete h2 {
+      font-size: 1.85rem;
+      color: var(--accent-emerald);
       letter-spacing: 0.1em;
       text-transform: uppercase;
       margin-bottom: 8px;
     }
 
-    .overlay-result p {
+    .overlay-complete p {
       color: var(--text-main);
-      max-width: 380px;
+      max-width: 400px;
       margin-bottom: 18px;
       font-size: 0.95rem;
     }
 
-    .btn-reset {
+    .btn-primary {
       background: linear-gradient(90deg, #10b981, #06b6d4);
       color: #041014;
       border: none;
       padding: 12px 26px;
       border-radius: 999px;
       font-weight: 700;
+      font-size: 0.95rem;
       cursor: pointer;
     }
   </style>
 </head>
 <body>
   <div class="header">
-    <h1>Timed Furnace Pressure Challenge</h1>
-    <p>Control bellows pressure against rapidly changing heat and moving gears before time runs out</p>
+    <h1>Broken Celestial Machine</h1>
+    <p>Click every disconnected nail to repair the mechanical connections, energize the charged nodes, and restore the gears</p>
   </div>
 
-  <div class="layout">
-    <div class="canvas-card">
-      <div class="top-overlay">
-        <div class="badge" id="phaseBadge">PHASE 1: PRESSURE SURGE</div>
-        <div class="timer-badge" id="timerBadge">30.0s</div>
+  <div class="shell">
+    <div class="top-bar">
+      <div class="stats">
+        <span>Nails Repaired: <strong id="nailsVal">0 / 6</strong></span>
+        <span>Nodes Powered: <strong id="nodesVal">0 / 4</strong></span>
       </div>
-      <canvas id="forgeCanvas" width="740" height="460"></canvas>
-
-      <div class="overlay-result" id="resultOverlay">
-        <h2 id="resultTitle">Phase Complete</h2>
-        <p id="resultMsg">You survived the surge without overheating the furnace!</p>
-        <button class="btn-reset" id="resetBtn" type="button">Play Again</button>
+      <div class="progress-wrap">
+        <span id="pctVal">0%</span>
+        <div class="track"><div class="fill" id="progFill"></div></div>
+        <button class="btn" id="resetBtn" type="button">Reset</button>
       </div>
     </div>
 
-    <div class="controls-panel">
-      <!-- Temperature Meter -->
-      <div class="meter-box">
-        <div class="meter-header">
-          <span class="meter-label">Furnace Temperature</span>
-          <span class="meter-value" id="tempVal">1400 K</span>
-        </div>
-        <div class="track">
-          <div class="danger-zone" title="Overheat Danger Zone!"></div>
-          <div class="fill fill-temp" id="tempFill"></div>
-        </div>
-        <div class="status-text" id="tempStatus" style="color: #36e29b;">Safe Operating Heat</div>
-      </div>
+    <canvas id="machineCanvas" width="860" height="490"></canvas>
 
-      <!-- Bellows Pressure -->
-      <div class="meter-box">
-        <div class="meter-header">
-          <span class="meter-label">Bellows Pressure</span>
-          <span class="meter-value" id="pressVal">50%</span>
-        </div>
-        <div class="track">
-          <div class="fill fill-press" id="pressFill"></div>
-        </div>
-      </div>
+    <div class="status-bar">
+      <span id="statusMsg">Click the pulsing red disconnected nails to repair the machine.</span>
+      <button class="btn" id="soundBtn" type="button">Sound: ON</button>
+    </div>
 
-      <!-- Controls -->
-      <div class="btn-row">
-        <button class="ctrl-btn btn-pump" id="pumpBtn" type="button">
-          <span>Pump Air</span>
-          <span class="sub">Hold [W] / [Up]</span>
-        </button>
-        <button class="ctrl-btn btn-vent" id="ventBtn" type="button">
-          <span>Vent Pressure</span>
-          <span class="sub">Hold [S] / [Down]</span>
-        </button>
-      </div>
-
-      <div class="hints">
-        <strong>Objective:</strong><br />
-        1. Survive for <strong>30.0 seconds</strong> while heat surges rapidly.<br />
-        2. Use <strong>Vent Pressure (`S`)</strong> to drop heat before it hits <strong>2800 K</strong> (Overheat!).<br />
-        3. Use <strong>Pump Air (`W`)</strong> to maintain pressure and gear momentum.
-      </div>
+    <div class="overlay-complete" id="completeOverlay">
+      <h2>Machine Restored!</h2>
+      <p>All mechanical connections are fastened, charged nodes are energized, and the celestial gears are spinning in harmony!</p>
+      <button class="btn-primary" id="replayBtn" type="button">Repair Again</button>
     </div>
   </div>
 
   <script>
     (() => {
-      const canvas = document.getElementById('forgeCanvas');
+      const canvas = document.getElementById('machineCanvas');
       const ctx = canvas.getContext('2d');
 
-      const timerBadge = document.getElementById('timerBadge');
-      const tempVal = document.getElementById('tempVal');
-      const tempFill = document.getElementById('tempFill');
-      const tempStatus = document.getElementById('tempStatus');
-      const pressVal = document.getElementById('pressVal');
-      const pressFill = document.getElementById('pressFill');
-      const pumpBtn = document.getElementById('pumpBtn');
-      const ventBtn = document.getElementById('ventBtn');
-      const resultOverlay = document.getElementById('resultOverlay');
-      const resultTitle = document.getElementById('resultTitle');
-      const resultMsg = document.getElementById('resultMsg');
+      const nailsValEl = document.getElementById('nailsVal');
+      const nodesValEl = document.getElementById('nodesVal');
+      const pctValEl = document.getElementById('pctVal');
+      const progFillEl = document.getElementById('progFill');
+      const statusMsgEl = document.getElementById('statusMsg');
+      const completeOverlay = document.getElementById('completeOverlay');
       const resetBtn = document.getElementById('resetBtn');
+      const replayBtn = document.getElementById('replayBtn');
+      const soundBtn = document.getElementById('soundBtn');
 
-      const MIN_TEMP = 300;
-      const MAX_TEMP = 2800; // Overheat limit!
-      const DURATION = 30.0;
+      let soundEnabled = true;
+      let audioCtx = null;
+      let angle = 0;
+      const sparks = [];
 
-      let timeLeft = DURATION;
-      let temp = 1400;
-      let pressure = 50;
-      let pumping = false;
-      let venting = false;
-      let gearAngle = 0;
-      let gameOver = false;
-      let surgeTimer = 0;
-      let surgeRate = 90;
+      // 6 Disconnected Nails linking gears & charged nodes
+      const nails = [
+        { id: 0, x: 300, y: 180, fixed: false, gearIdx: 1, nodeIdx: 0 },
+        { id: 1, x: 560, y: 180, fixed: false, gearIdx: 2, nodeIdx: 1 },
+        { id: 2, x: 300, y: 310, fixed: false, gearIdx: 3, nodeIdx: 2 },
+        { id: 3, x: 560, y: 310, fixed: false, gearIdx: 3, nodeIdx: 3 },
+        { id: 4, x: 430, y: 135, fixed: false, gearIdx: 0, nodeIdx: 0 },
+        { id: 5, x: 430, y: 355, fixed: false, gearIdx: 0, nodeIdx: 2 },
+      ];
 
-      pumpBtn.addEventListener('pointerdown', () => { pumping = true; pumpBtn.classList.add('active'); });
-      ventBtn.addEventListener('pointerdown', () => { venting = true; ventBtn.classList.add('active'); });
-      window.addEventListener('pointerup', () => {
-        pumping = false; venting = false;
-        pumpBtn.classList.remove('active');
-        ventBtn.classList.remove('active');
+      // 4 Charged Nodes
+      const nodes = [
+        { x: 145, y: 145, color: '#4deeea', label: '+', powered: false, reqNails: [0, 4] },
+        { x: 715, y: 145, color: '#f5b942', label: '~', powered: false, reqNails: [1] },
+        { x: 145, y: 345, color: '#e879f9', label: '-', powered: false, reqNails: [2, 5] },
+        { x: 715, y: 345, color: '#36e29b', label: '*', powered: false, reqNails: [3] },
+      ];
+
+      // Gears
+      const gears = [
+        { x: 430, y: 245, r: 64, teeth: 16, color: '#f5b942', speed: 0 },
+        { x: 265, y: 165, r: 42, teeth: 10, color: '#4deeea', speed: 0 },
+        { x: 595, y: 165, r: 42, teeth: 10, color: '#f5b942', speed: 0 },
+        { x: 430, y: 360, r: 38, teeth: 10, color: '#e879f9', speed: 0 },
+      ];
+
+      function initAudio() {
+        if (!audioCtx && soundEnabled) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+      }
+
+      function playClink(pitch = 620) {
+        if (!soundEnabled || !audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(pitch, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(pitch * 0.45, audioCtx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.16, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.16);
+      }
+
+      function playComplete() {
+        if (!soundEnabled || !audioCtx) return;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          const s = audioCtx.currentTime + i * 0.08;
+          gain.gain.setValueAtTime(0.001, s);
+          gain.gain.linearRampToValueAtTime(0.15, s + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, s + 0.6);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(s);
+          osc.stop(s + 0.62);
+        });
+      }
+
+      function resetMachine() {
+        nails.forEach((n) => { n.fixed = false; });
+        nodes.forEach((nd) => { nd.powered = false; });
+        gears.forEach((g) => { g.speed = 0; });
+        completeOverlay.classList.remove('visible');
+        statusMsgEl.textContent = 'Click the pulsing red disconnected nails to repair the machine.';
+        statusMsgEl.style.color = '#f5b942';
+        updateStats();
+      }
+
+      function updateStats() {
+        const fixedCount = nails.filter((n) => n.fixed).length;
+        nodes.forEach((nd) => {
+          nd.powered = nd.reqNails.every((id) => nails[id].fixed);
+        });
+        const poweredCount = nodes.filter((nd) => nd.powered).length;
+        const pct = Math.round((fixedCount / nails.length) * 100);
+
+        nailsValEl.textContent = `${fixedCount} / ${nails.length}`;
+        nodesValEl.textContent = `${poweredCount} / ${nodes.length}`;
+        pctValEl.textContent = `${pct}%`;
+        progFillEl.style.width = `${pct}%`;
+
+        // Gear speeds activate as nails are fixed
+        gears[0].speed = (nails[4].fixed && nails[5].fixed) ? 1.0 : 0.05;
+        gears[1].speed = nails[0].fixed ? -1.4 : 0;
+        gears[2].speed = nails[1].fixed ? -1.4 : 0;
+        gears[3].speed = (nails[2].fixed && nails[3].fixed) ? -1.6 : 0;
+
+        if (fixedCount === nails.length) {
+          statusMsgEl.textContent = 'All connections restored! Celestial machine online.';
+          statusMsgEl.style.color = '#36e29b';
+          completeOverlay.classList.add('visible');
+          playComplete();
+        }
+      }
+
+      canvas.addEventListener('click', (e) => {
+        initAudio();
+        if (completeOverlay.classList.contains('visible')) return;
+        const rect = canvas.getBoundingClientRect();
+        const mx = (e.clientX - rect.left) * (canvas.width / rect.width);
+        const my = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+        for (const n of nails) {
+          if (!n.fixed && Math.hypot(mx - n.x, my - n.y) < 28) {
+            n.fixed = true;
+            playClink(520 + Math.random() * 180);
+            for (let i = 0; i < 14; i++) {
+              const a = Math.random() * Math.PI * 2;
+              const spd = 1.5 + Math.random() * 3.5;
+              sparks.push({ x: n.x, y: n.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, life: 1.0 });
+            }
+            updateStats();
+            return;
+          }
+        }
       });
 
-      window.addEventListener('keydown', (e) => {
-        if (e.code === 'KeyW' || e.code === 'ArrowUp') { pumping = true; pumpBtn.classList.add('active'); }
-        if (e.code === 'KeyS' || e.code === 'ArrowDown') { venting = true; ventBtn.classList.add('active'); }
-      });
-
-      window.addEventListener('keyup', (e) => {
-        if (e.code === 'KeyW' || e.code === 'ArrowUp') { pumping = false; pumpBtn.classList.remove('active'); }
-        if (e.code === 'KeyS' || e.code === 'ArrowDown') { venting = false; ventBtn.classList.remove('active'); }
-      });
-
-      resetBtn.addEventListener('click', () => {
-        timeLeft = DURATION;
-        temp = 1400;
-        pressure = 50;
-        gameOver = false;
-        surgeTimer = 0;
-        resultOverlay.classList.remove('visible');
+      resetBtn.addEventListener('click', resetMachine);
+      replayBtn.addEventListener('click', resetMachine);
+      soundBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundBtn.textContent = soundEnabled ? 'Sound: ON' : 'Sound: OFF';
       });
 
       let lastTime = performance.now();
       function loop(now) {
         const dt = Math.min(0.05, (now - lastTime) / 1000);
         lastTime = now;
-        update(dt);
-        render();
+
+        angle += dt;
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          s.x += s.vx;
+          s.y += s.vy;
+          s.life -= dt * 2.4;
+          if (s.life <= 0) sparks.splice(i, 1);
+        }
+
+        render(now / 1000);
         requestAnimationFrame(loop);
       }
 
-      function update(dt) {
-        if (!gameOver) {
-          timeLeft = Math.max(0, timeLeft - dt);
-          surgeTimer += dt;
-
-          // Rapidly shifting heat surges
-          surgeRate = 120 + Math.sin(surgeTimer * 2.4) * 190 + Math.cos(surgeTimer * 1.1) * 90;
-
-          if (pumping) {
-            pressure = Math.min(100, pressure + 68 * dt);
-            temp += 210 * dt;
-          }
-          if (venting) {
-            pressure = Math.max(0, pressure - 78 * dt);
-            temp -= 310 * dt;
-          }
-
-          // Natural pressure & surge interaction
-          temp += (surgeRate + (pressure - 40) * 1.6) * dt;
-          temp = Math.max(MIN_TEMP, temp);
-
-          const gearSpeed = 0.6 + (temp / MAX_TEMP) * 3.2;
-          gearAngle += gearSpeed * dt;
-
-          if (temp >= MAX_TEMP) {
-            gameOver = true;
-            resultTitle.textContent = 'Furnace Overheated!';
-            resultTitle.style.color = '#ff4d6d';
-            resultMsg.textContent = `Temperature exceeded 2800 K with ${timeLeft.toFixed(1)}s remaining. Try venting earlier!`;
-            resultOverlay.classList.add('visible');
-          } else if (timeLeft <= 0) {
-            gameOver = true;
-            resultTitle.textContent = 'Phase Complete!';
-            resultTitle.style.color = '#36e29b';
-            resultMsg.textContent = `You controlled the bellows pressure and survived all 30.0s without overheating!`;
-            resultOverlay.classList.add('visible');
-          }
-        }
-
-        // UI Updates
-        timerBadge.textContent = `${timeLeft.toFixed(1)}s`;
-        tempVal.textContent = `${Math.round(temp)} K`;
-        tempFill.style.width = `${Math.min(100, ((temp - MIN_TEMP) / (MAX_TEMP - MIN_TEMP)) * 100).toFixed(1)}%`;
-
-        if (temp > 2250) {
-          tempStatus.textContent = 'WARNING: Near Overheat!';
-          tempStatus.style.color = '#ff4d6d';
-        } else {
-          tempStatus.textContent = 'Safe Operating Heat';
-          tempStatus.style.color = '#36e29b';
-        }
-
-        pressVal.textContent = `${Math.round(pressure)}%`;
-        pressFill.style.width = `${pressure.toFixed(1)}%`;
-      }
-
-      function render() {
+      function render(t) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        // Moving interlocking gears
-        drawGear(200, 180, 56, 14, gearAngle, '#f5b942', '#1e1b2e');
-        drawGear(302, 225, 42, 10, -gearAngle * 1.35, '#4deeea', '#0f172a');
-        drawGear(540, 180, 52, 12, gearAngle * 1.1, '#e879f9', '#1e1b4b');
+        // Conduits linking Nodes to Central Machine
+        nodes.forEach((nd) => {
+          ctx.strokeStyle = nd.powered ? nd.color : 'rgba(100, 116, 139, 0.35)';
+          ctx.lineWidth = nd.powered ? 4 : 2;
+          ctx.setLineDash(nd.powered ? [] : [6, 6]);
+          ctx.beginPath();
+          ctx.moveTo(nd.x, nd.y);
+          ctx.lineTo(430, 245);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        });
 
-        // Central Furnace Hearth
-        const heatRatio = Math.max(0, Math.min(1, (temp - MIN_TEMP) / (MAX_TEMP - MIN_TEMP)));
-        const glow = ctx.createRadialGradient(370, 340, 12, 370, 340, 90 + heatRatio * 120);
-        glow.addColorStop(0, `rgba(255, ${Math.floor(150 - heatRatio * 90)}, 50, ${0.35 + heatRatio * 0.55})`);
-        glow.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(370, 340, 210, 0, Math.PI * 2);
-        ctx.fill();
+        // Gears
+        gears.forEach((g) => {
+          const rot = g.speed === 0 ? 0 : angle * g.speed;
+          drawGear(g.x, g.y, g.r, g.teeth, rot, g.speed !== 0 ? g.color : '#475569', '#12182b');
+        });
 
-        ctx.fillStyle = '#1e293b';
-        ctx.strokeStyle = heatRatio > 0.78 ? '#ff4d6d' : '#475569';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.roundRect(245, 330, 250, 75, 10);
-        ctx.fill();
-        ctx.stroke();
+        // Charged Nodes
+        nodes.forEach((nd) => {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(nd.x, nd.y, 26, 0, Math.PI * 2);
+          ctx.fillStyle = nd.powered ? nd.color : '#1e293b';
+          if (nd.powered) {
+            ctx.shadowColor = nd.color;
+            ctx.shadowBlur = 22;
+          }
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = nd.powered ? '#ffffff' : '#475569';
+          ctx.stroke();
 
-        ctx.fillStyle = `rgb(${Math.floor(90 + heatRatio * 165)}, ${Math.floor(120 - heatRatio * 80)}, 40)`;
-        ctx.beginPath();
-        ctx.ellipse(370, 330, 88, 16, 0, 0, Math.PI * 2);
-        ctx.fill();
+          ctx.fillStyle = nd.powered ? '#060812' : '#64748b';
+          ctx.font = 'bold 20px Segoe UI, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(nd.label, nd.x, nd.y + 1);
+          ctx.restore();
+        });
 
-        // Bellows on left
-        const bHeight = 46 - (pressure / 100) * 20;
-        ctx.fillStyle = '#2b1d3d';
-        ctx.strokeStyle = '#7c3aed';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.roundRect(95, 355 - bHeight, 75, bHeight, 8);
-        ctx.fill();
-        ctx.stroke();
+        // Nails (Disconnected vs Repaired)
+        nails.forEach((n) => {
+          const pulse = 0.5 + 0.5 * Math.sin(t * 6 + n.id);
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.fixed ? 11 : 13 + pulse * 3, 0, Math.PI * 2);
+          ctx.fillStyle = n.fixed ? '#36e29b' : '#ff4d6d';
+          if (!n.fixed) {
+            ctx.shadowColor = '#ff4d6d';
+            ctx.shadowBlur = 14 + pulse * 8;
+          }
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
 
-        ctx.strokeStyle = '#b48a3e';
-        ctx.lineWidth = 6;
-        ctx.beginPath();
-        ctx.moveTo(170, 355);
-        ctx.lineTo(245, 355);
-        ctx.stroke();
+          // Crosshair slot on nail head
+          ctx.strokeStyle = '#060812';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(n.x - 5, n.y);
+          ctx.lineTo(n.x + 5, n.y);
+          ctx.moveTo(n.x, n.y - 5);
+          ctx.lineTo(n.x, n.y + 5);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // Sparks
+        for (const s of sparks) {
+          ctx.fillStyle = `rgba(245, 185, 66, ${s.life})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
-      function drawGear(x, y, radius, teeth, angle, strokeCol, fillCol) {
+      function drawGear(x, y, radius, teeth, rot, strokeCol, fillCol) {
         ctx.save();
         ctx.translate(x, y);
-        ctx.rotate(angle);
+        ctx.rotate(rot);
         ctx.fillStyle = fillCol;
         ctx.strokeStyle = strokeCol;
         ctx.lineWidth = 2.5;
@@ -555,6 +502,7 @@
         ctx.restore();
       }
 
+      updateStats();
       requestAnimationFrame(loop);
     })();
   </script>
