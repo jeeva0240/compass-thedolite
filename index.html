@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Celestial Forge — Dual Connected Furnaces</title>
+  <style>
+    :root {
+      --bg-deep: #070812;
+      --bg-panel: rgba(14, 17, 34, 0.85);
+      --border-glow: rgba(130, 170, 255, 0.25);
+      --text-main: #e8eefc;
+      --text-muted: #8b9bb8;
+      --accent-gold: #f5b942;
+      --accent-cyan: #4deeea;
+      --accent-emerald: #36e29b;
+      --accent-crimson: #ff4d6d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 35%, #131836 0%, var(--bg-deep) 75%);
+      color: var(--text-main);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      padding: 16px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 14px;
+      z-index: 2;
+    }
+
+    .header h1 {
+      font-size: 1.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #fceabb, #f8b500, #4deeea);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 24px rgba(248, 181, 0, 0.25);
+    }
+
+    .header p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .forge-layout {
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 18px;
+      width: 100%;
+      max-width: 1120px;
+      z-index: 2;
+    }
+
+    @media (max-width: 900px) {
+      .forge-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .canvas-card {
+      position: relative;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-glow);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6), inset 0 0 40px rgba(77, 238, 234, 0.05);
+      display: flex;
+      flex-direction: column;
+    }
+
+    canvas#forgeCanvas {
+      width: 100%;
+      height: 470px;
+      display: block;
+    }
+
+    .phase-banner {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .phase-badge {
+      background: rgba(10, 13, 28, 0.78);
+      border: 1px solid rgba(245, 185, 66, 0.35);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      letter-spacing: 0.06em;
+      color: var(--accent-gold);
+      backdrop-filter: blur(6px);
+    }
+
+    .sound-btn {
+      pointer-events: auto;
+      background: rgba(10, 13, 28, 0.78);
+      border: 1px solid var(--border-glow);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .sound-btn:hover {
+      border-color: var(--accent-cyan);
+      background: rgba(20, 26, 52, 0.9);
+    }
+
+    .controls-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-glow);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(10px);
+    }
+
+    .meter-box {
+      background: rgba(7, 9, 20, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .meter-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+
+    .meter-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .meter-value {
+      font-size: 1.15rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .temp-track {
+      position: relative;
+      height: 16px;
+      background: #12162b;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .temp-target-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      /* 1800K to 2200K out of 300K..3000K */
+      left: 55.55%;
+      width: 14.81%;
+      background: rgba(54, 226, 155, 0.28);
+      border-left: 2px solid var(--accent-emerald);
+      border-right: 2px solid var(--accent-emerald);
+      z-index: 2;
+    }
+
+    .temp-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #3b82f6, #f59e0b, #ef4444);
+      transition: width 0.06s linear;
+    }
+
+    .temp-status {
+      margin-top: 5px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .pressure-track {
+      height: 12px;
+      background: #12162b;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .pressure-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0ea5e9, #4deeea);
+      transition: width 0.05s linear;
+    }
+
+    .stability-track {
+      height: 14px;
+      background: #12162b;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .stability-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #4deeea);
+      transition: width 0.08s linear;
+    }
+
+    .bellows-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .release-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      padding: 11px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: transform 0.08s, filter 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .ctrl-btn span.sub {
+      font-size: 0.68rem;
+      font-weight: 400;
+      opacity: 0.82;
+    }
+
+    .ctrl-btn:active,
+    .ctrl-btn.active {
+      transform: scale(0.96);
+    }
+
+    .btn-compress {
+      background: linear-gradient(145deg, #1e3a5f, #0f2342);
+      color: #bae6fd;
+      border-color: rgba(77, 238, 234, 0.45);
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.2);
+    }
+
+    .btn-release-a {
+      background: linear-gradient(145deg, #7c2d12, #451a03);
+      color: #fde68a;
+      border-color: rgba(245, 185, 66, 0.45);
+    }
+
+    .btn-release-b {
+      background: linear-gradient(145deg, #581c87, #3b0764);
+      color: #e9d5ff;
+      border-color: rgba(192, 132, 252, 0.45);
+    }
+
+    .ctrl-btn:hover {
+      filter: brightness(1.16);
+    }
+
+    .hints {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 8px;
+    }
+
+    .overlay-complete {
+      position: absolute;
+      inset: 0;
+      background: rgba(7, 8, 18, 0.86);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      z-index: 10;
+    }
+
+    .overlay-complete.visible {
+      display: flex;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .overlay-complete h2 {
+      font-size: 1.8rem;
+      color: var(--accent-emerald);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      text-shadow: 0 0 20px rgba(54, 226, 155, 0.45);
+    }
+
+    .overlay-complete p {
+      color: var(--text-main);
+      max-width: 400px;
+      margin-bottom: 18px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .btn-reset {
+      background: linear-gradient(90deg, #10b981, #06b6d4);
+      color: #041014;
+      border: none;
+      padding: 12px 26px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.4);
+      transition: transform 0.15s;
+    }
+
+    .btn-reset:hover {
+      transform: scale(1.05);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Celestial Forge — Dual Furnaces</h1>
+    <p>Control air pressure &amp; balance heat between both connected furnaces</p>
+  </div>
+
+  <div class="forge-layout">
+    <div class="canvas-card">
+      <div class="phase-banner">
+        <div class="phase-badge" id="phaseBadge">PHASE 1: DUAL CRUCIBLE</div>
+        <button class="sound-btn" id="soundBtn" type="button">Sound: ON</button>
+      </div>
+      <canvas id="forgeCanvas" width="740" height="470"></canvas>
+
+      <div class="overlay-complete" id="completeOverlay">
+        <h2>Phase Complete</h2>
+        <p id="completeMsg">
+          Both connected furnaces stabilized! You forged the Twin-Star Core.
+        </p>
+        <button class="btn-reset" id="resetBtn" type="button">Forge Next Phase</button>
+      </div>
+    </div>
+
+    <div class="controls-panel">
+      <!-- Furnace A Heat Meter -->
+      <div class="meter-box">
+        <div class="meter-header">
+          <span class="meter-label">Furnace A (Left) Heat</span>
+          <span class="meter-value" id="tempAValue">650 K</span>
+        </div>
+        <div class="temp-track">
+          <div class="temp-target-zone" title="Target Stability Zone: 1800 K – 2200 K"></div>
+          <div class="temp-fill" id="tempAFill"></div>
+        </div>
+        <div class="temp-status" id="tempAStatus" style="color: #60a5fa;">Too Cold</div>
+      </div>
+
+      <!-- Furnace B Heat Meter -->
+      <div class="meter-box">
+        <div class="meter-header">
+          <span class="meter-label">Furnace B (Right) Heat</span>
+          <span class="meter-value" id="tempBValue">650 K</span>
+        </div>
+        <div class="temp-track">
+          <div class="temp-target-zone" title="Target Stability Zone: 1800 K – 2200 K"></div>
+          <div class="temp-fill" id="tempBFill"></div>
+        </div>
+        <div class="temp-status" id="tempBStatus" style="color: #60a5fa;">Too Cold</div>
+      </div>
+
+      <!-- Bellows Air Pressure -->
+      <div class="meter-box">
+        <div class="meter-header">
+          <span class="meter-label">Bellows Air Pressure</span>
+          <span class="meter-value" id="pressureValue">0%</span>
+        </div>
+        <div class="pressure-track">
+          <div class="pressure-fill" id="pressureFill"></div>
+        </div>
+      </div>
+
+      <!-- Dual Stability Progress -->
+      <div class="meter-box">
+        <div class="meter-header">
+          <span class="meter-label">Both Furnaces Stable</span>
+          <span class="meter-value" id="stabilityValue">0.0 / 10.0s</span>
+        </div>
+        <div class="stability-track">
+          <div class="stability-fill" id="stabilityFill"></div>
+        </div>
+      </div>
+
+      <!-- Bellows Controls -->
+      <div class="bellows-controls">
+        <button class="ctrl-btn btn-compress" id="compressBtn" type="button">
+          <span>Compress Air</span>
+          <span class="sub">Hold [C] or [Down]</span>
+        </button>
+        <div class="release-row">
+          <button class="ctrl-btn btn-release-a" id="releaseABtn" type="button">
+            <span>Blast Furnace A</span>
+            <span class="sub">Press [Q] / [Left]</span>
+          </button>
+          <button class="ctrl-btn btn-release-b" id="releaseBBtn" type="button">
+            <span>Blast Furnace B</span>
+            <span class="sub">Press [E] / [Right]</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="hints">
+        <strong>How to Balance:</strong><br />
+        1. Hold <strong>Compress Air</strong> to build pressure.<br />
+        2. Blast air into <strong>Furnace A</strong> or <strong>Furnace B</strong>. Heat also flows through the central conduit.<br />
+        3. Keep <strong>both</strong> furnaces at <strong>1800–2200 K</strong> for <strong>10s</strong>.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('forgeCanvas');
+      const ctx = canvas.getContext('2d');
+
+      // UI Elements
+      const tempAValueEl = document.getElementById('tempAValue');
+      const tempAFillEl = document.getElementById('tempAFill');
+      const tempAStatusEl = document.getElementById('tempAStatus');
+      const tempBValueEl = document.getElementById('tempBValue');
+      const tempBFillEl = document.getElementById('tempBFill');
+      const tempBStatusEl = document.getElementById('tempBStatus');
+
+      const pressureValueEl = document.getElementById('pressureValue');
+      const pressureFillEl = document.getElementById('pressureFill');
+      const stabilityValueEl = document.getElementById('stabilityValue');
+      const stabilityFillEl = document.getElementById('stabilityFill');
+
+      const compressBtn = document.getElementById('compressBtn');
+      const releaseABtn = document.getElementById('releaseABtn');
+      const releaseBBtn = document.getElementById('releaseBBtn');
+      const completeOverlay = document.getElementById('completeOverlay');
+      const completeMsg = document.getElementById('completeMsg');
+      const resetBtn = document.getElementById('resetBtn');
+      const phaseBadge = document.getElementById('phaseBadge');
+      const soundBtn = document.getElementById('soundBtn');
+
+      // Constants
+      const MIN_TEMP = 300;
+      const MAX_TEMP = 3000;
+      const TARGET_MIN = 1800;
+      const TARGET_MAX = 2200;
+      const REQUIRED_STABILITY = 10.0;
+      const CONDUIT_CONDUCTANCE = 0.22; // heat transfer rate between A and B
+
+      // State
+      let phase = 1;
+      let tempA = 700;
+      let tempB = 550;
+      let airPressure = 0;
+      let bellowsCompression = 0;
+      let isCompressing = false;
+      let stabilityTime = 0;
+      let phaseComplete = false;
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      // Particles
+      const stars = Array.from({ length: 75 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height * 0.65,
+        r: Math.random() * 1.5 + 0.4,
+        twinkle: Math.random() * Math.PI * 2,
+      }));
+      const embers = [];
+      const airParticles = [];
+
+      function initAudio() {
+        if (!audioCtx && soundEnabled) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) audioCtx = new AudioContext();
+        }
+      }
+
+      function playAirBlast(intensity) {
+        if (!soundEnabled || !audioCtx) return;
+        const duration = 0.25 + intensity * 0.22;
+        const bufferSize = audioCtx.sampleRate * duration;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.4));
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(520 + intensity * 480, audioCtx.currentTime);
+        filter.Q.value = 1.4;
+
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.16 * intensity, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        noise.start();
+      }
+
+      function playCompleteChime() {
+        if (!soundEnabled || !audioCtx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          const start = audioCtx.currentTime + idx * 0.09;
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(0.14, start + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.7);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(start);
+          osc.stop(start + 0.72);
+        });
+      }
+
+      soundBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundBtn.textContent = soundEnabled ? 'Sound: ON' : 'Sound: OFF';
+        if (soundEnabled) initAudio();
+      });
+
+      function triggerCompressStart() {
+        initAudio();
+        if (phaseComplete) return;
+        isCompressing = true;
+        compressBtn.classList.add('active');
+      }
+
+      function triggerCompressEnd() {
+        isCompressing = false;
+        compressBtn.classList.remove('active');
+      }
+
+      function triggerRelease(target) {
+        initAudio();
+        if (phaseComplete || airPressure <= 1) return;
+
+        const intensity = airPressure / 100;
+        const heatGain = 170 + intensity * 480;
+
+        if (target === 'A') {
+          tempA = Math.min(MAX_TEMP, tempA + heatGain);
+          spawnBlastParticles(185, 290, -1, intensity);
+        } else {
+          tempB = Math.min(MAX_TEMP, tempB + heatGain);
+          spawnBlastParticles(555, 290, 1, intensity);
+        }
+
+        playAirBlast(intensity);
+        airPressure = 0;
+        bellowsCompression = 0;
+      }
+
+      function spawnBlastParticles(cx, cy, dir, intensity) {
+        const count = Math.floor(14 + intensity * 22);
+        for (let i = 0; i < count; i++) {
+          airParticles.push({
+            x: 370 + dir * 24,
+            y: 355 + (Math.random() - 0.5) * 10,
+            vx: dir * (3.5 + Math.random() * 4.5 * intensity),
+            vy: -1.4 - Math.random() * 2.2,
+            life: 1.0,
+            size: 2 + Math.random() * 2.8,
+          });
+          embers.push({
+            x: cx + (Math.random() - 0.5) * 70,
+            y: cy - 10,
+            vx: (Math.random() - 0.5) * 2.2,
+            vy: -1.8 - Math.random() * 3.2 * intensity,
+            life: 1.0,
+            size: 1.5 + Math.random() * 2.6,
+          });
+        }
+      }
+
+      // Controls
+      compressBtn.addEventListener('pointerdown', triggerCompressStart);
+      window.addEventListener('pointerup', triggerCompressEnd);
+      compressBtn.addEventListener('pointerleave', triggerCompressEnd);
+
+      releaseABtn.addEventListener('click', () => triggerRelease('A'));
+      releaseBBtn.addEventListener('click', () => triggerRelease('B'));
+
+      window.addEventListener('keydown', (e) => {
+        if (e.repeat) return;
+        if (e.code === 'KeyC' || e.code === 'ArrowDown') {
+          triggerCompressStart();
+        } else if (e.code === 'KeyQ' || e.code === 'ArrowLeft') {
+          triggerRelease('A');
+        } else if (e.code === 'KeyE' || e.code === 'ArrowRight') {
+          triggerRelease('B');
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (e.code === 'KeyC' || e.code === 'ArrowDown') {
+          triggerCompressEnd();
+        }
+      });
+
+      resetBtn.addEventListener('click', () => {
+        phase += 1;
+        tempA = 650 + Math.random() * 150;
+        tempB = 500 + Math.random() * 150;
+        airPressure = 0;
+        bellowsCompression = 0;
+        stabilityTime = 0;
+        phaseComplete = false;
+        completeOverlay.classList.remove('visible');
+        phaseBadge.textContent = `PHASE ${phase}: DUAL CRUCIBLE`;
+      });
+
+      let lastTime = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        update(dt, now / 1000);
+        render(now / 1000);
+        requestAnimationFrame(loop);
+      }
+
+      function update(dt, t) {
+        if (!phaseComplete) {
+          if (isCompressing) {
+            airPressure = Math.min(100, airPressure + 72 * dt);
+            bellowsCompression = Math.min(1, bellowsCompression + 1.9 * dt);
+          } else {
+            bellowsCompression = Math.max(0, bellowsCompression - 0.65 * dt);
+          }
+
+          // Radiative cooling for each furnace
+          const coolA = 45 + ((tempA - MIN_TEMP) / (MAX_TEMP - MIN_TEMP)) * 120;
+          const coolB = 45 + ((tempB - MIN_TEMP) / (MAX_TEMP - MIN_TEMP)) * 120;
+
+          // Thermal conduction between connected furnaces
+          const heatFlow = (tempA - tempB) * CONDUIT_CONDUCTANCE * dt;
+
+          tempA = Math.max(MIN_TEMP, Math.min(MAX_TEMP, tempA - coolA * dt - heatFlow));
+          tempB = Math.max(MIN_TEMP, Math.min(MAX_TEMP, tempB - coolB * dt + heatFlow));
+
+          const aStable = tempA >= TARGET_MIN && tempA <= TARGET_MAX;
+          const bStable = tempB >= TARGET_MIN && tempB <= TARGET_MAX;
+
+          if (aStable && bStable) {
+            stabilityTime = Math.min(REQUIRED_STABILITY, stabilityTime + dt);
+            if (stabilityTime >= REQUIRED_STABILITY) {
+              phaseComplete = true;
+              completeMsg.textContent = `Phase ${phase} complete! Both furnaces stabilized (${Math.round(tempA)} K & ${Math.round(tempB)} K) to forge the Twin-Star Core.`;
+              completeOverlay.classList.add('visible');
+              playCompleteChime();
+            }
+          }
+        }
+
+        // Ambient embers for both furnaces
+        spawnAmbientEmbers(185, 275, tempA);
+        spawnAmbientEmbers(555, 275, tempB);
+
+        for (let i = embers.length - 1; i >= 0; i--) {
+          const p = embers[i];
+          p.x += p.vx + Math.sin(t * 4 + i) * 0.25;
+          p.y += p.vy;
+          p.life -= dt * 0.78;
+          if (p.life <= 0) embers.splice(i, 1);
+        }
+
+        for (let i = airParticles.length - 1; i >= 0; i--) {
+          const p = airParticles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.life -= dt * 2.0;
+          if (p.life <= 0) airParticles.splice(i, 1);
+        }
+
+        updateTempMeter(tempA, tempAValueEl, tempAFillEl, tempAStatusEl);
+        updateTempMeter(tempB, tempBValueEl, tempBFillEl, tempBStatusEl);
+
+        pressureValueEl.textContent = `${Math.round(airPressure)}%`;
+        pressureFillEl.style.width = `${airPressure.toFixed(1)}%`;
+
+        stabilityValueEl.textContent = `${stabilityTime.toFixed(1)} / ${REQUIRED_STABILITY.toFixed(1)}s`;
+        stabilityFillEl.style.width = `${((stabilityTime / REQUIRED_STABILITY) * 100).toFixed(1)}%`;
+      }
+
+      function spawnAmbientEmbers(cx, cy, temp) {
+        const heatRatio = (temp - MIN_TEMP) / (MAX_TEMP - MIN_TEMP);
+        if (Math.random() < 0.1 + heatRatio * 0.45) {
+          embers.push({
+            x: cx + (Math.random() - 0.5) * 80,
+            y: cy,
+            vx: (Math.random() - 0.5) * 0.8,
+            vy: -0.7 - Math.random() * (1.0 + heatRatio * 2.0),
+            life: 1.0,
+            size: 1.1 + Math.random() * 2.0,
+          });
+        }
+      }
+
+      function updateTempMeter(temp, valEl, fillEl, statusEl) {
+        const pct = ((temp - MIN_TEMP) / (MAX_TEMP - MIN_TEMP)) * 100;
+        valEl.textContent = `${Math.round(temp)} K`;
+        fillEl.style.width = `${pct.toFixed(1)}%`;
+
+        if (temp < TARGET_MIN) {
+          statusEl.textContent = 'Too Cold (1800–2200 K)';
+          statusEl.style.color = '#60a5fa';
+        } else if (temp > TARGET_MAX) {
+          statusEl.textContent = 'Overheating!';
+          statusEl.style.color = '#ff4d6d';
+        } else {
+          statusEl.textContent = 'Stable!';
+          statusEl.style.color = '#36e29b';
+        }
+      }
+
+      function render(t) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Starfield
+        for (const s of stars) {
+          const alpha = 0.35 + 0.45 * Math.sin(t * 2 + s.twinkle);
+          ctx.fillStyle = `rgba(210, 228, 255, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Connecting Thermal Conduit between Furnace A (185) and Furnace B (555)
+        drawConduit(t);
+
+        // Draw Furnace A (Left) and Furnace B (Right)
+        drawFurnace(185, 290, tempA, 'A');
+        drawFurnace(555, 290, tempB, 'B');
+
+        // Central Bellows Machine
+        drawCentralBellows();
+
+        // Air Stream Particles
+        for (const p of airParticles) {
+          ctx.fillStyle = `rgba(77, 238, 234, ${p.life * 0.85})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Embers
+        for (const p of embers) {
+          ctx.fillStyle = `rgba(255, 185, 70, ${p.life})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function drawConduit(t) {
+        ctx.fillStyle = '#1e2642';
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(245, 272, 250, 20, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        // Heat flow pulse inside conduit
+        const diff = tempA - tempB;
+        if (Math.abs(diff) > 25) {
+          const dir = diff > 0 ? 1 : -1;
+          const speed = Math.min(180, Math.abs(diff) * 0.25);
+          const offset = ((t * speed * dir) % 220 + 220) % 220;
+          ctx.fillStyle = 'rgba(245, 185, 66, 0.75)';
+          ctx.beginPath();
+          ctx.arc(260 + offset, 282, 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function drawFurnace(cx, cy, temp, label) {
+        const heatRatio = Math.max(0, Math.min(1, (temp - MIN_TEMP) / (MAX_TEMP - MIN_TEMP)));
+
+        // Glow
+        const glowRadius = 85 + heatRatio * 105;
+        const glow = ctx.createRadialGradient(cx, cy - 20, 8, cx, cy - 20, glowRadius);
+        glow.addColorStop(0, `rgba(255, ${Math.floor(130 + heatRatio * 110)}, ${Math.floor(40 + heatRatio * 150)}, ${0.22 + heatRatio * 0.52})`);
+        glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(cx, cy - 20, glowRadius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Stone Pedestal
+        ctx.fillStyle = '#1b2038';
+        ctx.strokeStyle = '#36416b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(cx - 85, cy + 10, 170, 56, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        // Crucible Bowl
+        ctx.fillStyle = '#252b48';
+        ctx.beginPath();
+        ctx.moveTo(cx - 65, cy + 10);
+        ctx.lineTo(cx + 65, cy + 10);
+        ctx.lineTo(cx + 48, cy - 28);
+        ctx.lineTo(cx - 48, cy - 28);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Coals
+        ctx.fillStyle = `rgb(${Math.floor(70 + heatRatio * 185)}, ${Math.floor(30 + heatRatio * 145)}, ${Math.floor(30 + heatRatio * 85)})`;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy - 22, 44, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Label
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 13px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`FURNACE ${label}`, cx, cy + 44);
+      }
+
+      function drawCentralBellows() {
+        const cx = 370;
+        const baseY = 395;
+
+        // Air pipes to A and B
+        ctx.strokeStyle = '#b48a3e';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(cx - 25, baseY - 25);
+        ctx.lineTo(240, 315);
+        ctx.moveTo(cx + 25, baseY - 25);
+        ctx.lineTo(500, 315);
+        ctx.stroke();
+
+        // Bellows Body
+        const height = 46 - bellowsCompression * 24;
+        ctx.fillStyle = '#2b1d3d';
+        ctx.strokeStyle = '#7c3aed';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(cx - 46, baseY - height, 92, height, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        // Handle
+        ctx.fillStyle = '#cbd5e1';
+        ctx.beginPath();
+        ctx.roundRect(cx - 16, baseY - height - 10, 32, 10, 4);
+        ctx.fill();
+      }
+
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
