@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Permission-Based Bellows Control Challenge</title>
+  <title>Giant Celestial Gate — Retrograde Arms &amp; Bellows</title>
   <style>
     :root {
       --bg-deep: #060812;
@@ -11,9 +11,8 @@
       --border-glow: rgba(130, 170, 255, 0.25);
       --text-main: #e8eefc;
       --text-muted: #8b9bb8;
+      --accent-gold: #f5b942;
       --accent-cyan: #4deeea;
-      --accent-amber: #f5b942;
-      --accent-magenta: #e879f9;
       --accent-emerald: #36e29b;
       --accent-crimson: #ff4d6d;
     }
@@ -34,246 +33,176 @@
 
     .header { text-align: center; margin-bottom: 12px; }
     .header h1 {
-      font-size: 1.55rem;
-      letter-spacing: 0.1em;
+      font-size: 1.65rem;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
-      background: linear-gradient(90deg, #4deeea, #f5b942, #e879f9);
+      background: linear-gradient(90deg, #fceabb, #f5b942, #4deeea);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .header p { font-size: 0.84rem; color: var(--text-muted); margin-top: 4px; }
+    .header p { font-size: 0.85rem; color: var(--text-muted); margin-top: 4px; }
 
-    .main-wrap { width: 100%; max-width: 1100px; display: flex; flex-direction: column; gap: 12px; }
-
-    .canvas-card {
+    .shell {
       position: relative;
+      width: 100%;
+      max-width: 860px;
       background: var(--bg-panel);
       border: 1px solid var(--border-glow);
       border-radius: 16px;
       overflow: hidden;
-      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.65);
     }
 
-    canvas#forgeCanvas { width: 100%; height: 290px; display: block; }
-
-    .top-overlay {
-      position: absolute; top: 12px; left: 16px; right: 16px;
-      display: flex; justify-content: space-between; pointer-events: none;
-    }
-
-    .badge {
-      background: rgba(10, 13, 28, 0.85);
-      border: 1px solid rgba(54, 226, 155, 0.4);
-      padding: 5px 12px; border-radius: 999px;
-      font-size: 0.78rem; font-weight: 700; color: var(--accent-emerald);
-    }
-
-    .furnaces-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-    }
-    @media (max-width: 820px) { .furnaces-grid { grid-template-columns: 1fr; } }
-
-    .panel {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-glow);
-      border-radius: 14px;
-      padding: 12px 14px;
+    .top-bar {
       display: flex;
-      flex-direction: column;
-      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 18px;
+      background: rgba(8, 11, 24, 0.8);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.85rem;
     }
 
-    .panel-head {
-      display: flex; justify-content: space-between; align-items: center;
+    canvas#gateCanvas { width: 100%; height: 440px; display: block; }
+
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 18px;
+      background: rgba(8, 11, 24, 0.86);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      flex-wrap: wrap;
     }
 
-    .panel-title { font-size: 0.82rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
-
-    .perm-btn {
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 0.7rem;
-      font-weight: 700;
-      cursor: pointer;
-      border: 1px solid var(--accent-crimson);
-      background: rgba(255, 77, 109, 0.16);
-      color: #fda4af;
-    }
-
-    .perm-btn.granted {
-      border-color: var(--accent-emerald);
-      background: rgba(54, 226, 155, 0.2);
-      color: #6ee7b7;
-    }
-
+    .meter-wrap { flex: 1; min-width: 200px; }
     .meter-row {
       display: flex; justify-content: space-between;
-      font-size: 0.74rem; color: var(--text-muted); margin-bottom: 3px;
+      font-size: 0.76rem; color: var(--text-muted); margin-bottom: 4px;
     }
-    .meter-row strong { color: var(--text-main); font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+    .meter-row strong { color: var(--accent-gold); font-size: 0.9rem; }
 
     .track {
-      position: relative;
-      height: 13px; background: #12162b; border-radius: 999px;
-      overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.1);
+      height: 14px; background: #12162b; border-radius: 999px;
+      overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #f5b942, #4deeea, #36e29b);
+      transition: width 0.06s linear;
     }
 
-    .target-zone {
-      position: absolute; top: 0; bottom: 0;
-      background: rgba(54, 226, 155, 0.28);
-      border-left: 2px solid var(--accent-emerald);
-      border-right: 2px solid var(--accent-emerald);
-      z-index: 2;
-    }
-
-    .fill { height: 100%; width: 0%; transition: width 0.06s linear; }
-    .fill-temp { background: linear-gradient(90deg, #3b82f6, #f5b942, #ef4444); }
-    .fill-stab { background: linear-gradient(90deg, #10b981, #36e29b); }
-
-    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .btn-group { display: flex; gap: 8px; }
     .ctrl-btn {
-      padding: 8px 6px; border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: #161e38; color: var(--text-main);
-      font-size: 0.76rem; font-weight: 700; cursor: pointer;
-    }
-    .ctrl-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-
-    .bottom-bar {
-      background: var(--bg-panel);
+      padding: 10px 16px; border-radius: 10px;
       border: 1px solid var(--border-glow);
-      border-radius: 14px;
-      padding: 12px 16px;
+      background: #161f3b; color: var(--text-main);
+      font-size: 0.84rem; font-weight: 700; cursor: pointer;
     }
+    .ctrl-btn:hover { border-color: var(--accent-cyan); }
+    .btn-pump { border-color: var(--accent-gold); color: #fde68a; }
 
     .overlay-complete {
       position: absolute; inset: 0;
-      background: rgba(6, 8, 18, 0.88);
-      backdrop-filter: blur(8px);
+      background: rgba(6, 8, 18, 0.72);
+      backdrop-filter: blur(4px);
       display: none; flex-direction: column;
       align-items: center; justify-content: center;
       text-align: center; padding: 24px; z-index: 10;
     }
     .overlay-complete.visible { display: flex; }
-    .overlay-complete h2 { font-size: 1.8rem; color: var(--accent-emerald); margin-bottom: 8px; }
-    .overlay-complete p { color: var(--text-main); margin-bottom: 16px; }
-    .btn-reset {
+    .overlay-complete h2 { font-size: 2rem; color: var(--accent-emerald); letter-spacing: 0.12em; margin-bottom: 8px; }
+    .overlay-complete p { color: var(--text-main); margin-bottom: 18px; }
+    .btn-primary {
       background: linear-gradient(90deg, #10b981, #06b6d4);
-      color: #041014; border: none; padding: 11px 24px;
+      color: #041014; border: none; padding: 12px 28px;
       border-radius: 999px; font-weight: 700; cursor: pointer;
     }
   </style>
 </head>
 <body>
   <div class="header">
-    <h1>Permission-Based Bellows Challenge</h1>
-    <p>Grant bellows permission to adjust each furnace to its unique temperature target and hold perfect balance</p>
+    <h1>Giant Celestial Gate</h1>
+    <p>Match the bellows valve to the retrograde planetary arms and pump air to open the celestial gate</p>
   </div>
 
-  <div class="main-wrap">
-    <div class="canvas-card">
-      <div class="top-overlay">
-        <div class="badge" id="armBadge">PLANETARY ARM: SYNCING</div>
-        <div class="badge" id="stabBadge">BALANCE: 0.0 / 10.0s</div>
-      </div>
-      <canvas id="forgeCanvas" width="1080" height="290"></canvas>
+  <div class="shell">
+    <div class="top-bar">
+      <span id="armBadge" style="color: #4deeea; font-weight: 700;">ARMS: PROGRADE ↻</span>
+      <span id="valveBadge" style="color: #36e29b; font-weight: 700;">VALVE: MATCHED</span>
+      <button class="ctrl-btn" id="resetBtn" type="button" style="padding: 5px 12px;">Reset</button>
+    </div>
 
-      <div class="overlay-complete" id="completeOverlay">
-        <h2>Perfect Temperature Balance!</h2>
-        <p>All three furnaces held their unique targets simultaneously. Phase complete!</p>
-        <button class="btn-reset" id="resetBtn" type="button">Play Again</button>
+    <canvas id="gateCanvas" width="860" height="440"></canvas>
+
+    <div class="controls-bar">
+      <div class="meter-wrap">
+        <div class="meter-row">
+          <span>Gate Activation Charge</span>
+          <strong id="chargeVal">0%</strong>
+        </div>
+        <div class="track"><div class="fill" id="chargeFill"></div></div>
+      </div>
+      <div class="btn-group">
+        <button class="ctrl-btn" id="valveBtn" type="button">Flip Valve [R]</button>
+        <button class="ctrl-btn btn-pump" id="pumpBtn" type="button">Pump Bellows [Space]</button>
       </div>
     </div>
 
-    <div class="furnaces-grid" id="furnacesGrid"></div>
-
-    <div class="bottom-bar">
-      <div class="meter-row">
-        <span>Perfect Balance Progress (All 3 Furnaces in Target Zone)</span>
-        <strong id="stabVal">0.0 / 10.0s</strong>
-      </div>
-      <div class="track"><div class="fill fill-stab" id="stabFill"></div></div>
+    <div class="overlay-complete" id="completeOverlay">
+      <h2>Celestial Gate Opened!</h2>
+      <p>The rotating mechanisms aligned and the ancient portal stands open. Phase complete!</p>
+      <button class="btn-primary" id="replayBtn" type="button">Open Again</button>
     </div>
   </div>
 
   <script>
     (() => {
-      const canvas = document.getElementById('forgeCanvas');
+      const canvas = document.getElementById('gateCanvas');
       const ctx = canvas.getContext('2d');
-      const gridEl = document.getElementById('furnacesGrid');
-      const stabVal = document.getElementById('stabVal');
-      const stabFill = document.getElementById('stabFill');
-      const stabBadge = document.getElementById('stabBadge');
+
+      const armBadge = document.getElementById('armBadge');
+      const valveBadge = document.getElementById('valveBadge');
+      const chargeVal = document.getElementById('chargeVal');
+      const chargeFill = document.getElementById('chargeFill');
       const completeOverlay = document.getElementById('completeOverlay');
 
-      const MIN_TEMP = 300;
-      const MAX_TEMP = 3000;
-      const REQUIRED_STAB = 10.0;
-
-      const furnaces = [
-        { name: 'Furnace 1 (Low)', color: '#4deeea', min: 1200, max: 1500, temp: 900, allowed: false, x: 220 },
-        { name: 'Furnace 2 (Mid)', color: '#f5b942', min: 1750, max: 2050, temp: 1400, allowed: false, x: 540 },
-        { name: 'Furnace 3 (High)', color: '#e879f9', min: 2200, max: 2500, temp: 1850, allowed: false, x: 860 },
-      ];
-
+      let charge = 0; // 0..100
+      let gateOpen = 0; // 0..1 animation
       let armAngle = 0;
-      let stability = 0;
+      let dir = 1; // 1 = PROGRADE, -1 = RETROGRADE
+      let valveDir = 1;
+      let revTimer = 4.0;
       let phaseComplete = false;
 
-      // Build Furnace Cards
-      furnaces.forEach((f, i) => {
-        const leftPct = ((f.min - MIN_TEMP) / (MAX_TEMP - MIN_TEMP)) * 100;
-        const widthPct = ((f.max - f.min) / (MAX_TEMP - MIN_TEMP)) * 100;
-        const card = document.createElement('div');
-        card.className = 'panel';
-        card.innerHTML = `
-          <div class="panel-head">
-            <span class="panel-title" style="color:${f.color}">${f.name}</span>
-            <button class="perm-btn" id="perm${i}" type="button">LOCKED</button>
-          </div>
-          <div>
-            <div class="meter-row">
-              <span>Target: ${f.min}–${f.max} K</span>
-              <strong id="tVal${i}">${Math.round(f.temp)} K</strong>
-            </div>
-            <div class="track">
-              <div class="target-zone" style="left:${leftPct}%; width:${widthPct}%"></div>
-              <div class="fill fill-temp" id="tFill${i}"></div>
-            </div>
-          </div>
-          <div class="btn-row">
-            <button class="ctrl-btn" id="pump${i}" type="button" disabled>Pump +</button>
-            <button class="ctrl-btn" id="vent${i}" type="button" disabled>Vent −</button>
-          </div>
-        `;
-        gridEl.appendChild(card);
+      function flipValve() {
+        valveDir *= -1;
+      }
 
-        document.getElementById(`perm${i}`).addEventListener('click', () => {
-          f.allowed = !f.allowed;
-          const pBtn = document.getElementById(`perm${i}`);
-          pBtn.textContent = f.allowed ? 'GRANTED' : 'LOCKED';
-          pBtn.classList.toggle('granted', f.allowed);
-          document.getElementById(`pump${i}`).disabled = !f.allowed;
-          document.getElementById(`vent${i}`).disabled = !f.allowed;
-        });
+      function pump() {
+        if (phaseComplete) return;
+        if (valveDir === dir) {
+          charge = Math.min(100, charge + 9);
+        } else {
+          charge = Math.max(0, charge - 6);
+        }
+      }
 
-        document.getElementById(`pump${i}`).addEventListener('click', () => {
-          if (f.allowed && !phaseComplete) f.temp = Math.min(MAX_TEMP, f.temp + 140);
-        });
-        document.getElementById(`vent${i}`).addEventListener('click', () => {
-          if (f.allowed && !phaseComplete) f.temp = Math.max(MIN_TEMP, f.temp - 140);
-        });
-      });
-
-      document.getElementById('resetBtn').addEventListener('click', () => {
-        furnaces[0].temp = 900;
-        furnaces[1].temp = 1400;
-        furnaces[2].temp = 1850;
-        stability = 0;
-        phaseComplete = false;
+      function reset() {
+        charge = 0; gateOpen = 0; phaseComplete = false;
+        dir = 1; valveDir = 1; revTimer = 4.0;
         completeOverlay.classList.remove('visible');
+      }
+
+      document.getElementById('valveBtn').addEventListener('click', flipValve);
+      document.getElementById('pumpBtn').addEventListener('click', pump);
+      document.getElementById('resetBtn').addEventListener('click', reset);
+      document.getElementById('replayBtn').addEventListener('click', reset);
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'KeyR') flipValve();
+        if (e.code === 'Space') { e.preventDefault(); pump(); }
       });
 
       let lastTime = performance.now();
@@ -286,66 +215,106 @@
       }
 
       function update(dt) {
-        armAngle += 1.2 * dt;
-        if (!phaseComplete) {
-          furnaces.forEach((f) => {
-            const cool = 28 + ((f.temp - MIN_TEMP) / (MAX_TEMP - MIN_TEMP)) * 55;
-            f.temp = Math.max(MIN_TEMP, f.temp - cool * dt);
-          });
+        revTimer -= dt;
+        if (revTimer <= 0 && !phaseComplete) {
+          dir *= -1;
+          revTimer = 3.2 + Math.random() * 2.4;
+        }
+        armAngle += dir * (0.9 + (charge / 100) * 1.4) * dt;
 
-          const allOk = furnaces.every((f) => f.temp >= f.min && f.temp <= f.max);
-          if (allOk) {
-            stability = Math.min(REQUIRED_STAB, stability + dt);
-            if (stability >= REQUIRED_STAB) {
-              phaseComplete = true;
-              completeOverlay.classList.add('visible');
-            }
+        if (!phaseComplete) {
+          charge = Math.max(0, charge - 3.5 * dt);
+          if (charge >= 100) {
+            phaseComplete = true;
+            completeOverlay.classList.add('visible');
           }
+        } else {
+          gateOpen = Math.min(1, gateOpen + dt * 0.9);
         }
 
-        furnaces.forEach((f, i) => {
-          document.getElementById(`tVal${i}`).textContent = `${Math.round(f.temp)} K`;
-          document.getElementById(`tFill${i}`).style.width = `${(((f.temp - MIN_TEMP) / (MAX_TEMP - MIN_TEMP)) * 100).toFixed(1)}%`;
-        });
+        const matched = valveDir === dir;
+        armBadge.textContent = dir === 1 ? 'ARMS: PROGRADE ↻' : 'ARMS: RETROGRADE ↺';
+        armBadge.style.color = dir === 1 ? '#4deeea' : '#e879f9';
 
-        stabVal.textContent = `${stability.toFixed(1)} / ${REQUIRED_STAB.toFixed(1)}s`;
-        stabBadge.textContent = `BALANCE: ${stability.toFixed(1)} / ${REQUIRED_STAB.toFixed(1)}s`;
-        stabFill.style.width = `${((stability / REQUIRED_STAB) * 100).toFixed(1)}%`;
+        valveBadge.textContent = matched ? 'VALVE: MATCHED' : 'VALVE: MISMATCH [R]';
+        valveBadge.style.color = matched ? '#36e29b' : '#ff4d6d';
+
+        chargeVal.textContent = `${Math.round(charge)}%`;
+        chargeFill.style.width = `${charge.toFixed(1)}%`;
       }
 
       function render() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const cx = 430;
+        const cy = 220;
 
-        furnaces.forEach((f) => {
-          const inZone = f.temp >= f.min && f.temp <= f.max;
+        // Radiant portal behind gate
+        const portal = ctx.createRadialGradient(cx, cy, 10, cx, cy, 130 + gateOpen * 80);
+        portal.addColorStop(0, `rgba(77, 238, 234, ${0.25 + (charge / 100) * 0.6})`);
+        portal.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = portal;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 200, 0, Math.PI * 2);
+        ctx.fill();
 
-          // Rotating Planetary Arm around each furnace
-          const ax = f.x + Math.cos(armAngle) * 76;
-          const ay = 155 + Math.sin(armAngle) * 76;
-          ctx.strokeStyle = f.allowed ? f.color : '#334155';
-          ctx.lineWidth = 3;
+        // Outer Rotating Gate Ring
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(armAngle * 0.5);
+        ctx.strokeStyle = '#f5b942';
+        ctx.lineWidth = 8;
+        ctx.setLineDash([28, 12]);
+        ctx.beginPath();
+        ctx.arc(0, 0, 155, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // Giant Sliding Gate Doors (split left & right as gateOpen -> 1)
+        const slide = gateOpen * 125;
+        ctx.fillStyle = '#1b223d';
+        ctx.strokeStyle = '#f5b942';
+        ctx.lineWidth = 3;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, 138, 0, Math.PI * 2);
+        ctx.clip();
+
+        ctx.fillRect(cx - 140 - slide, cy - 140, 140, 280);
+        ctx.strokeRect(cx - 140 - slide, cy - 140, 140, 280);
+
+        ctx.fillRect(cx + slide, cy - 140, 140, 280);
+        ctx.strokeRect(cx + slide, cy - 140, 140, 280);
+        ctx.restore();
+
+        // Retrograde Planetary Arms
+        [0, Math.PI].forEach((off) => {
+          const a = armAngle + off;
+          const ax = cx + Math.cos(a) * 185;
+          const ay = cy + Math.sin(a) * 185;
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 5;
           ctx.beginPath();
-          ctx.moveTo(f.x, 155);
+          ctx.moveTo(cx + Math.cos(a) * 145, cy + Math.sin(a) * 145);
           ctx.lineTo(ax, ay);
           ctx.stroke();
-          ctx.fillStyle = f.allowed ? f.color : '#475569';
-          ctx.beginPath();
-          ctx.arc(ax, ay, 8, 0, Math.PI * 2);
-          ctx.fill();
 
-          // Furnace Core
-          ctx.fillStyle = '#1b2038';
-          ctx.strokeStyle = inZone ? '#36e29b' : f.color;
-          ctx.lineWidth = 3.5;
+          ctx.fillStyle = dir === 1 ? '#4deeea' : '#e879f9';
           ctx.beginPath();
-          ctx.arc(f.x, 155, 44, 0, Math.PI * 2);
+          ctx.arc(ax, ay, 14, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Bellows on left & right sides
+        [-310, 310].forEach((dx) => {
+          ctx.fillStyle = '#2b1d3d';
+          ctx.strokeStyle = '#7c3aed';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(cx + dx - 32, cy - 24, 64, 48, 8);
           ctx.fill();
           ctx.stroke();
-
-          ctx.fillStyle = '#e2e8f0';
-          ctx.font = 'bold 12px Segoe UI, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(`${Math.round(f.temp)} K`, f.x, 159);
         });
       }
 
