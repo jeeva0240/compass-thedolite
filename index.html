@@ -3,24 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ancient Chamber — Giant Brass Orrery</title>
+  <title>Massive Forge — Interconnected Bellows Network</title>
   <style>
     :root {
-      --bg-deep: #09070d;
-      --bg-panel: rgba(20, 16, 26, 0.9);
-      --border-brass: rgba(217, 165, 67, 0.4);
-      --text-main: #f6efe2;
-      --text-muted: #b09e82;
-      --accent-brass: #e0a943;
+      --bg-deep: #060812;
+      --bg-panel: rgba(13, 17, 34, 0.88);
+      --border-glow: rgba(130, 170, 255, 0.25);
+      --text-main: #e8eefc;
+      --text-muted: #8b9bb8;
+      --accent-gold: #f5b942;
       --accent-cyan: #4deeea;
       --accent-magenta: #e879f9;
       --accent-emerald: #36e29b;
+      --accent-crimson: #ff4d6d;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
 
     body {
-      background: radial-gradient(circle at 50% 35%, #231926 0%, var(--bg-deep) 78%);
+      background: radial-gradient(circle at 50% 35%, #141a3a 0%, var(--bg-deep) 78%);
       color: var(--text-main);
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       min-height: 100vh;
@@ -33,296 +34,347 @@
 
     .header { text-align: center; margin-bottom: 12px; }
     .header h1 {
-      font-size: 1.65rem;
-      letter-spacing: 0.14em;
+      font-size: 1.6rem;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
-      background: linear-gradient(90deg, #fceabb, #e0a943, #4deeea);
+      background: linear-gradient(90deg, #4deeea, #f5b942, #e879f9);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .header p { font-size: 0.85rem; color: var(--text-muted); margin-top: 4px; }
+    .header p { font-size: 0.84rem; color: var(--text-muted); margin-top: 4px; }
 
-    .shell {
+    .main-wrap { width: 100%; max-width: 1120px; display: flex; flex-direction: column; gap: 12px; }
+
+    .canvas-card {
       position: relative;
-      width: 100%;
-      max-width: 900px;
       background: var(--bg-panel);
-      border: 1px solid var(--border-brass);
+      border: 1px solid var(--border-glow);
       border-radius: 16px;
       overflow: hidden;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6);
     }
 
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 18px;
-      background: rgba(12, 9, 16, 0.85);
-      border-bottom: 1px solid rgba(217, 165, 67, 0.2);
-      font-size: 0.84rem;
+    canvas#forgeCanvas { width: 100%; height: 330px; display: block; }
+
+    .top-overlay {
+      position: absolute; top: 12px; left: 16px; right: 16px;
+      display: flex; justify-content: space-between; pointer-events: none;
     }
 
-    canvas#orreryCanvas { width: 100%; height: 440px; display: block; cursor: pointer; }
+    .badge {
+      background: rgba(10, 13, 28, 0.85);
+      border: 1px solid rgba(54, 226, 155, 0.4);
+      padding: 5px 12px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 700; color: var(--accent-emerald);
+    }
 
-    .controls-bar {
+    .furnaces-grid {
       display: grid;
-      grid-template-columns: 1fr auto auto;
+      grid-template-columns: repeat(3, 1fr);
       gap: 12px;
-      align-items: center;
-      padding: 14px 18px;
-      background: rgba(12, 9, 16, 0.9);
-      border-top: 1px solid rgba(217, 165, 67, 0.2);
     }
-    @media (max-width: 720px) { .controls-bar { grid-template-columns: 1fr; } }
+    @media (max-width: 820px) { .furnaces-grid { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-glow);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+
+    .panel-title { font-size: 0.82rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 
     .meter-row {
       display: flex; justify-content: space-between;
-      font-size: 0.76rem; color: var(--text-muted); margin-bottom: 4px;
+      font-size: 0.74rem; color: var(--text-muted); margin-bottom: 3px;
     }
-    .meter-row strong { color: var(--accent-brass); }
+    .meter-row strong { color: var(--text-main); font-size: 0.92rem; font-variant-numeric: tabular-nums; }
 
     .track {
-      height: 14px; background: #14101c; border-radius: 999px;
-      overflow: hidden; border: 1px solid rgba(217, 165, 67, 0.3);
-    }
-    .fill {
-      height: 100%; width: 0%;
-      background: linear-gradient(90deg, #b45309, #e0a943, #36e29b);
-      transition: width 0.08s linear;
+      position: relative;
+      height: 13px; background: #12162b; border-radius: 999px;
+      overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.1);
     }
 
-    .btn-group { display: flex; gap: 8px; }
+    .target-zone {
+      position: absolute; top: 0; bottom: 0; left: 53.7%; width: 18.5%;
+      background: rgba(54, 226, 155, 0.28);
+      border-left: 2px solid var(--accent-emerald);
+      border-right: 2px solid var(--accent-emerald);
+    }
+
+    .fill { height: 100%; width: 0%; transition: width 0.06s linear; }
+    .fill-temp { background: linear-gradient(90deg, #3b82f6, #f5b942, #ef4444); }
+    .fill-press { background: linear-gradient(90deg, #0ea5e9, #4deeea); }
+    .fill-stab { background: linear-gradient(90deg, #10b981, #36e29b); }
+
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .ctrl-btn {
-      padding: 10px 14px; border-radius: 10px;
-      border: 1px solid var(--border-brass);
-      background: #231a29; color: var(--text-main);
-      font-size: 0.82rem; font-weight: 700; cursor: pointer;
+      padding: 8px 6px; border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #161e38; color: var(--text-main);
+      font-size: 0.76rem; font-weight: 700; cursor: pointer;
     }
     .ctrl-btn:hover { border-color: var(--accent-cyan); }
 
-    .btn-activate {
-      padding: 11px 20px; border-radius: 999px; border: none;
-      font-size: 0.85rem; font-weight: 800; letter-spacing: 0.05em;
-      text-transform: uppercase; background: #2c2433; color: #7a6d85;
-      cursor: not-allowed;
+    .bottom-bar {
+      display: grid; grid-template-columns: 1fr auto; gap: 12px;
+      align-items: center; background: var(--bg-panel);
+      border: 1px solid var(--border-glow); border-radius: 14px; padding: 12px 16px;
     }
-    .btn-activate.ready {
-      cursor: pointer;
-      background: linear-gradient(90deg, #e0a943, #36e29b);
-      color: #0b080f;
-      box-shadow: 0 0 22px rgba(224, 169, 67, 0.45);
+
+    .btn-eq {
+      background: linear-gradient(90deg, #0ea5e9, #36e29b);
+      color: #041014; border: none; padding: 10px 20px;
+      border-radius: 999px; font-weight: 800; font-size: 0.85rem; cursor: pointer;
     }
 
     .overlay-complete {
       position: absolute; inset: 0;
-      background: rgba(9, 7, 13, 0.88);
+      background: rgba(6, 8, 18, 0.88);
       backdrop-filter: blur(8px);
       display: none; flex-direction: column;
       align-items: center; justify-content: center;
       text-align: center; padding: 24px; z-index: 10;
     }
     .overlay-complete.visible { display: flex; }
-    .overlay-complete h2 { font-size: 1.9rem; color: var(--accent-brass); letter-spacing: 0.12em; margin-bottom: 8px; }
-    .overlay-complete p { color: var(--text-main); margin-bottom: 18px; }
-    .btn-primary {
-      background: linear-gradient(90deg, #e0a943, #36e29b);
-      color: #0b080f; border: none; padding: 12px 26px;
+    .overlay-complete h2 { font-size: 1.8rem; color: var(--accent-emerald); margin-bottom: 8px; }
+    .overlay-complete p { color: var(--text-main); margin-bottom: 16px; }
+    .btn-reset {
+      background: linear-gradient(90deg, #10b981, #06b6d4);
+      color: #041014; border: none; padding: 11px 24px;
       border-radius: 999px; font-weight: 700; cursor: pointer;
     }
   </style>
 </head>
 <body>
   <div class="header">
-    <h1>Ancient Chamber — Brass Orrery</h1>
-    <p>Energize the charged nodes across the interconnected rails and pump both bellows to activate the ancient machine</p>
+    <h1>Massive Forge — Bellows Network</h1>
+    <p>Manage interconnected bellows pressure without causing node conflicts and stabilize every furnace</p>
   </div>
 
-  <div class="shell">
-    <div class="top-bar">
-      <span>Charged Nodes: <strong id="nodesVal" style="color: #4deeea;">0 / 3</strong></span>
-      <span>Bellows Power: <strong id="powerVal" style="color: #e0a943;">0%</strong></span>
-      <button class="ctrl-btn" id="resetBtn" type="button" style="padding: 5px 12px;">Reset</button>
+  <div class="main-wrap">
+    <div class="canvas-card">
+      <div class="top-overlay">
+        <div class="badge" id="conflictBadge">NODE CONFLICTS: 0</div>
+        <div class="badge" id="stabBadge">STABLE: 0.0 / 10.0s</div>
+      </div>
+      <canvas id="forgeCanvas" width="1080" height="330"></canvas>
+
+      <div class="overlay-complete" id="completeOverlay">
+        <h2>All Furnaces Stabilized!</h2>
+        <p>The interconnected bellows network is in harmony with zero node conflicts. Phase complete!</p>
+        <button class="btn-reset" id="resetBtn" type="button">Next Phase</button>
+      </div>
     </div>
 
-    <canvas id="orreryCanvas" width="900" height="440"></canvas>
+    <div class="furnaces-grid">
+      <div class="panel">
+        <div class="panel-title" style="color: #4deeea;">Furnace 1 (Left)</div>
+        <div>
+          <div class="meter-row"><span>Temp (1750–2250 K)</span><strong id="t0Val">1200 K</strong></div>
+          <div class="track"><div class="target-zone"></div><div class="fill fill-temp" id="t0Fill"></div></div>
+        </div>
+        <div>
+          <div class="meter-row"><span>Pressure</span><strong id="p0Val">40%</strong></div>
+          <div class="track"><div class="fill fill-press" id="p0Fill"></div></div>
+        </div>
+        <div class="btn-row">
+          <button class="ctrl-btn" id="pump0Btn" type="button">Pump [1]</button>
+          <button class="ctrl-btn" id="vent0Btn" type="button">Vent [Q]</button>
+        </div>
+      </div>
 
-    <div class="controls-bar">
-      <div>
-        <div class="meter-row"><span>Orrery Pressure &amp; Power</span><strong id="powerPct">0%</strong></div>
-        <div class="track"><div class="fill" id="powerFill"></div></div>
+      <div class="panel">
+        <div class="panel-title" style="color: #f5b942;">Furnace 2 (Center)</div>
+        <div>
+          <div class="meter-row"><span>Temp (1750–2250 K)</span><strong id="t1Val">1500 K</strong></div>
+          <div class="track"><div class="target-zone"></div><div class="fill fill-temp" id="t1Fill"></div></div>
+        </div>
+        <div>
+          <div class="meter-row"><span>Pressure</span><strong id="p1Val">50%</strong></div>
+          <div class="track"><div class="fill fill-press" id="p1Fill"></div></div>
+        </div>
+        <div class="btn-row">
+          <button class="ctrl-btn" id="pump1Btn" type="button">Pump [2]</button>
+          <button class="ctrl-btn" id="vent1Btn" type="button">Vent [W]</button>
+        </div>
       </div>
-      <div class="btn-group">
-        <button class="ctrl-btn" id="pumpLBtn" type="button">Pump Left [Q]</button>
-        <button class="ctrl-btn" id="pumpRBtn" type="button">Pump Right [E]</button>
+
+      <div class="panel">
+        <div class="panel-title" style="color: #e879f9;">Furnace 3 (Right)</div>
+        <div>
+          <div class="meter-row"><span>Temp (1750–2250 K)</span><strong id="t2Val">1100 K</strong></div>
+          <div class="track"><div class="target-zone"></div><div class="fill fill-temp" id="t2Fill"></div></div>
+        </div>
+        <div>
+          <div class="meter-row"><span>Pressure</span><strong id="p2Val">35%</strong></div>
+          <div class="track"><div class="fill fill-press" id="p2Fill"></div></div>
+        </div>
+        <div class="btn-row">
+          <button class="ctrl-btn" id="pump2Btn" type="button">Pump [3]</button>
+          <button class="ctrl-btn" id="vent2Btn" type="button">Vent [E]</button>
+        </div>
       </div>
-      <button class="btn-activate" id="activateBtn" type="button" disabled>Activate Machine [Space]</button>
     </div>
 
-    <div class="overlay-complete" id="completeOverlay">
-      <h2>Ancient Machine Activated!</h2>
-      <p>The giant brass orrery illuminates the chamber in full celestial harmony. Phase complete!</p>
-      <button class="btn-primary" id="replayBtn" type="button">Activate Again</button>
+    <div class="bottom-bar">
+      <div style="flex:1;">
+        <div class="meter-row"><span>Every Furnace Stabilized</span><strong id="stabVal">0.0 / 10.0s</strong></div>
+        <div class="track"><div class="fill fill-stab" id="stabFill"></div></div>
+      </div>
+      <button class="btn-eq" id="eqBtn" type="button">Equalize Network [Space]</button>
     </div>
   </div>
 
   <script>
     (() => {
-      const canvas = document.getElementById('orreryCanvas');
+      const canvas = document.getElementById('forgeCanvas');
       const ctx = canvas.getContext('2d');
 
-      const nodesVal = document.getElementById('nodesVal');
-      const powerVal = document.getElementById('powerVal');
-      const powerPct = document.getElementById('powerPct');
-      const powerFill = document.getElementById('powerFill');
-      const activateBtn = document.getElementById('activateBtn');
-      const completeOverlay = document.getElementById('completeOverlay');
+      const MIN_TEMP = 300;
+      const MAX_TEMP = 3000;
+      const TARGET_MIN = 1750;
+      const TARGET_MAX = 2250;
+      const REQUIRED_STAB = 10.0;
 
-      let power = 0;
-      let angle = 0;
-      let phaseComplete = false;
-
-      const nodes = [
-        { x: 190, y: 120, color: '#4deeea', symbol: '+', charged: false },
-        { x: 710, y: 120, color: '#e0a943', symbol: '~', charged: false },
-        { x: 450, y: 375, color: '#e879f9', symbol: '-', charged: false },
+      const furnaces = [
+        { x: 220, y: 185, color: '#4deeea', temp: 1200, press: 40 },
+        { x: 540, y: 185, color: '#f5b942', temp: 1500, press: 50 },
+        { x: 860, y: 185, color: '#e879f9', temp: 1100, press: 35 },
       ];
 
-      function pump(amount = 14) {
+      let armAngle = 0;
+      let stability = 0;
+      let phaseComplete = false;
+
+      function pump(i) {
         if (phaseComplete) return;
-        power = Math.min(100, power + amount);
+        furnaces[i].press = Math.min(100, furnaces[i].press + 14);
+        furnaces[i].temp = Math.min(MAX_TEMP, furnaces[i].temp + 180);
       }
 
-      function toggleNode(i) {
+      function vent(i) {
         if (phaseComplete) return;
-        nodes[i].charged = true;
+        furnaces[i].press = Math.max(0, furnaces[i].press - 14);
+        furnaces[i].temp = Math.max(MIN_TEMP, furnaces[i].temp - 160);
       }
 
-      function activate() {
-        if (activateBtn.disabled || phaseComplete) return;
-        phaseComplete = true;
-        completeOverlay.classList.add('visible');
+      function equalize() {
+        if (phaseComplete) return;
+        const avg = (furnaces[0].press + furnaces[1].press + furnaces[2].press) / 3;
+        furnaces.forEach((f) => { f.press = avg; });
       }
 
-      function reset() {
-        power = 0;
-        phaseComplete = false;
-        nodes.forEach((n) => { n.charged = false; });
-        completeOverlay.classList.remove('visible');
-      }
-
-      document.getElementById('pumpLBtn').addEventListener('click', () => pump(14));
-      document.getElementById('pumpRBtn').addEventListener('click', () => pump(14));
-      activateBtn.addEventListener('click', activate);
-      document.getElementById('resetBtn').addEventListener('click', reset);
-      document.getElementById('replayBtn').addEventListener('click', reset);
-
-      canvas.addEventListener('click', (e) => {
-        const rect = canvas.getBoundingClientRect();
-        const mx = (e.clientX - rect.left) * (canvas.width / rect.width);
-        const my = (e.clientY - rect.top) * (canvas.height / rect.height);
-        nodes.forEach((n, i) => {
-          if (Math.hypot(mx - n.x, my - n.y) < 32) toggleNode(i);
-        });
+      [0, 1, 2].forEach((i) => {
+        document.getElementById(`pump${i}Btn`).addEventListener('click', () => pump(i));
+        document.getElementById(`vent${i}Btn`).addEventListener('click', () => vent(i));
       });
+      document.getElementById('eqBtn').addEventListener('click', equalize);
 
       window.addEventListener('keydown', (e) => {
-        if (e.code === 'KeyQ' || e.code === 'KeyE') pump(14);
-        if (e.code === 'Digit1') toggleNode(0);
-        if (e.code === 'Digit2') toggleNode(1);
-        if (e.code === 'Digit3') toggleNode(2);
-        if (e.code === 'Space') { e.preventDefault(); activate(); }
+        if (e.code === 'Digit1') pump(0);
+        if (e.code === 'Digit2') pump(1);
+        if (e.code === 'Digit3') pump(2);
+        if (e.code === 'KeyQ') vent(0);
+        if (e.code === 'KeyW') vent(1);
+        if (e.code === 'KeyE') vent(2);
+        if (e.code === 'Space') { e.preventDefault(); equalize(); }
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        furnaces[0].temp = 1200; furnaces[0].press = 40;
+        furnaces[1].temp = 1500; furnaces[1].press = 50;
+        furnaces[2].temp = 1100; furnaces[2].press = 35;
+        stability = 0; phaseComplete = false;
+        document.getElementById('completeOverlay').classList.remove('visible');
       });
 
       let lastTime = performance.now();
       function loop(now) {
         const dt = Math.min(0.05, (now - lastTime) / 1000);
         lastTime = now;
-        angle += (0.5 + (power / 100) * 1.8) * dt;
-
-        if (!phaseComplete) {
-          power = Math.max(0, power - 2.2 * dt);
-        }
-
-        const chargedCount = nodes.filter((n) => n.charged).length;
-        nodesVal.textContent = `${chargedCount} / 3`;
-        powerVal.textContent = `${Math.round(power)}%`;
-        powerPct.textContent = `${Math.round(power)}%`;
-        powerFill.style.width = `${power.toFixed(1)}%`;
-
-        const ready = chargedCount === 3 && power >= 100;
-        activateBtn.disabled = !ready;
-        activateBtn.classList.toggle('ready', ready);
-
+        update(dt);
         render();
         requestAnimationFrame(loop);
       }
 
+      function update(dt) {
+        armAngle += 1.25 * dt;
+        const c01 = Math.abs(furnaces[0].press - furnaces[1].press) > 45;
+        const c12 = Math.abs(furnaces[1].press - furnaces[2].press) > 45;
+        const conflicts = (c01 ? 1 : 0) + (c12 ? 1 : 0);
+
+        if (!phaseComplete) {
+          furnaces.forEach((f) => {
+            const cool = 36 + ((f.temp - MIN_TEMP) / (MAX_TEMP - MIN_TEMP)) * 68;
+            f.temp = Math.max(MIN_TEMP, f.temp - cool * dt);
+          });
+
+          const allOk = furnaces.every((f) => f.temp >= TARGET_MIN && f.temp <= TARGET_MAX) && conflicts === 0;
+          if (allOk) {
+            stability = Math.min(REQUIRED_STAB, stability + dt);
+            if (stability >= REQUIRED_STAB) {
+              phaseComplete = true;
+              document.getElementById('completeOverlay').classList.add('visible');
+            }
+          }
+        }
+
+        const badge = document.getElementById('conflictBadge');
+        badge.textContent = `NODE CONFLICTS: ${conflicts}`;
+        badge.style.color = conflicts > 0 ? '#ff4d6d' : '#36e29b';
+        badge.style.borderColor = conflicts > 0 ? '#ff4d6d' : 'rgba(54,226,155,0.4)';
+
+        furnaces.forEach((f, i) => {
+          document.getElementById(`t${i}Val`).textContent = `${Math.round(f.temp)} K`;
+          document.getElementById(`t${i}Fill`).style.width = `${(((f.temp - MIN_TEMP) / (MAX_TEMP - MIN_TEMP)) * 100).toFixed(1)}%`;
+          document.getElementById(`p${i}Val`).textContent = `${Math.round(f.press)}%`;
+          document.getElementById(`p${i}Fill`).style.width = `${f.press.toFixed(1)}%`;
+        });
+
+        document.getElementById('stabVal').textContent = `${stability.toFixed(1)} / ${REQUIRED_STAB.toFixed(1)}s`;
+        document.getElementById('stabBadge').textContent = `STABLE: ${stability.toFixed(1)} / ${REQUIRED_STAB.toFixed(1)}s`;
+        document.getElementById('stabFill').style.width = `${((stability / REQUIRED_STAB) * 100).toFixed(1)}%`;
+      }
+
       function render() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        const cx = 450;
-        const cy = 215;
 
-        // Interconnected Rail Conduits to Nodes
-        nodes.forEach((n) => {
-          ctx.strokeStyle = n.charged ? n.color : 'rgba(217, 165, 67, 0.25)';
-          ctx.lineWidth = n.charged ? 4 : 2;
-          ctx.beginPath();
-          ctx.moveTo(cx, cy);
-          ctx.lineTo(n.x, n.y);
-          ctx.stroke();
-        });
+        const c01 = Math.abs(furnaces[0].press - furnaces[1].press) > 45;
+        const c12 = Math.abs(furnaces[1].press - furnaces[2].press) > 45;
 
-        // Giant Brass Orrery Rings
-        [150, 112, 74].forEach((r, idx) => {
-          ctx.save();
-          ctx.translate(cx, cy);
-          ctx.rotate(angle * (idx % 2 === 0 ? 1 : -1.3) * (idx === 0 ? 0.6 : 1));
-          ctx.strokeStyle = phaseComplete ? '#36e29b' : '#e0a943';
-          ctx.lineWidth = idx === 0 ? 5 : 3;
-          ctx.beginPath();
-          ctx.arc(0, 0, r, 0, Math.PI * 2);
-          ctx.stroke();
+        // Interconnected Network Pipes
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = c01 ? '#ff4d6d' : '#4deeea';
+        ctx.beginPath(); ctx.moveTo(220, 185); ctx.lineTo(540, 185); ctx.stroke();
 
-          // Orbiting Planet Sphere
-          ctx.fillStyle = ['#4deeea', '#e0a943', '#e879f9'][idx];
-          ctx.beginPath();
-          ctx.arc(r, 0, 10 - idx * 1.5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        });
+        ctx.strokeStyle = c12 ? '#ff4d6d' : '#e879f9';
+        ctx.beginPath(); ctx.moveTo(540, 185); ctx.lineTo(860, 185); ctx.stroke();
 
-        // Central Sun Core
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(cx, cy, 28, 0, Math.PI * 2);
-        ctx.fillStyle = '#fceabb';
-        ctx.shadowColor = '#e0a943';
-        ctx.shadowBlur = 20 + (power / 100) * 30;
-        ctx.fill();
-        ctx.restore();
-
-        // Charged Nodes
-        nodes.forEach((n) => {
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(n.x, n.y, 24, 0, Math.PI * 2);
-          ctx.fillStyle = n.charged ? n.color : '#1b1424';
-          if (n.charged) {
-            ctx.shadowColor = n.color;
-            ctx.shadowBlur = 20;
-          }
-          ctx.fill();
+        furnaces.forEach((f, i) => {
+          // Continuously Rotating Planetary Arm
+          const ax = f.x + Math.cos(armAngle * (i % 2 === 0 ? 1 : -1)) * 82;
+          const ay = f.y + Math.sin(armAngle * (i % 2 === 0 ? 1 : -1)) * 82;
+          ctx.strokeStyle = '#cbd5e1';
           ctx.lineWidth = 3;
-          ctx.strokeStyle = n.charged ? '#fff' : n.color;
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(ax, ay); ctx.stroke();
+          ctx.fillStyle = f.color;
+          ctx.beginPath(); ctx.arc(ax, ay, 8, 0, Math.PI * 2); ctx.fill();
 
-          ctx.fillStyle = n.charged ? '#09070d' : n.color;
-          ctx.font = 'bold 20px Segoe UI, sans-serif';
+          const ok = f.temp >= TARGET_MIN && f.temp <= TARGET_MAX;
+          ctx.fillStyle = '#1b2038';
+          ctx.strokeStyle = ok ? '#36e29b' : f.color;
+          ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(f.x, f.y, 48, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = 'bold 12px Segoe UI, sans-serif';
           ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(n.symbol, n.x, n.y + 1);
-          ctx.restore();
+          ctx.fillText(`FURNACE ${i + 1}`, f.x, f.y - 4);
+          ctx.fillStyle = f.color;
+          ctx.fillText(`${Math.round(f.temp)} K`, f.x, f.y + 14);
         });
       }
 
