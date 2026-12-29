@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dual Bellows Systems — Retrograde Arms &amp; Charged Nodes</title>
+  <title>Mechanical Maze — Planetary Arms &amp; Bellows</title>
   <style>
     :root {
       --bg-deep: #060812;
@@ -11,8 +11,8 @@
       --border-glow: rgba(130, 170, 255, 0.25);
       --text-main: #e8eefc;
       --text-muted: #8b9bb8;
-      --accent-gold: #f5b942;
       --accent-cyan: #4deeea;
+      --accent-gold: #f5b942;
       --accent-magenta: #e879f9;
       --accent-emerald: #36e29b;
       --accent-crimson: #ff4d6d;
@@ -34,8 +34,8 @@
 
     .header { text-align: center; margin-bottom: 12px; }
     .header h1 {
-      font-size: 1.55rem;
-      letter-spacing: 0.1em;
+      font-size: 1.65rem;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
       background: linear-gradient(90deg, #4deeea, #f5b942, #e879f9);
       -webkit-background-clip: text;
@@ -43,71 +43,49 @@
     }
     .header p { font-size: 0.84rem; color: var(--text-muted); margin-top: 4px; }
 
-    .main-wrap { width: 100%; max-width: 1100px; display: flex; flex-direction: column; gap: 12px; }
-
-    .canvas-card {
+    .shell {
       position: relative;
+      width: 100%;
+      max-width: 880px;
       background: var(--bg-panel);
       border: 1px solid var(--border-glow);
       border-radius: 16px;
       overflow: hidden;
-      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.65);
     }
 
-    canvas#forgeCanvas { width: 100%; height: 370px; display: block; cursor: pointer; }
-
-    .top-overlay {
-      position: absolute; top: 12px; left: 16px; right: 16px;
-      display: flex; justify-content: space-between; pointer-events: none;
-    }
-
-    .badge {
-      background: rgba(10, 13, 28, 0.85);
-      border: 1px solid rgba(245, 185, 66, 0.4);
-      padding: 5px 12px; border-radius: 999px;
-      font-size: 0.78rem; font-weight: 700; color: var(--accent-gold);
-    }
-
-    .controls-grid {
-      display: grid;
-      grid-template-columns: 1fr 260px 1fr;
-      gap: 12px;
-    }
-    @media (max-width: 860px) { .controls-grid { grid-template-columns: 1fr; } }
-
-    .panel {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-glow);
-      border-radius: 14px;
-      padding: 14px;
+    .top-bar {
       display: flex;
-      flex-direction: column;
-      gap: 9px;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 18px;
+      background: rgba(8, 11, 24, 0.78);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.85rem;
     }
 
-    .panel-title { font-size: 0.82rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+    canvas#mazeCanvas { width: 100%; height: 460px; display: block; }
 
-    .meter-row {
-      display: flex; justify-content: space-between;
-      font-size: 0.74rem; color: var(--text-muted); margin-bottom: 4px;
+    .controls-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 18px;
+      background: rgba(8, 11, 24, 0.85);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      flex-wrap: wrap;
     }
-    .meter-row strong { color: var(--text-main); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
 
-    .track {
-      height: 13px; background: #12162b; border-radius: 999px;
-      overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-    .fill { height: 100%; width: 0%; transition: width 0.06s linear; }
-    .fill-a { background: linear-gradient(90deg, #0ea5e9, #4deeea); }
-    .fill-b { background: linear-gradient(90deg, #9333ea, #e879f9); }
-    .fill-sync { background: linear-gradient(90deg, #10b981, #36e29b); }
-
-    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .ctrl-btn {
-      padding: 9px 6px; border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      background: #161e38; color: var(--text-main);
-      font-size: 0.78rem; font-weight: 700; cursor: pointer;
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border-glow);
+      background: #161f3b;
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
     }
     .ctrl-btn:hover { border-color: var(--accent-cyan); }
 
@@ -122,252 +100,282 @@
     .overlay-complete.visible { display: flex; }
     .overlay-complete h2 { font-size: 1.8rem; color: var(--accent-emerald); margin-bottom: 8px; }
     .overlay-complete p { color: var(--text-main); margin-bottom: 16px; }
-    .btn-reset {
+    .btn-primary {
       background: linear-gradient(90deg, #10b981, #06b6d4);
-      color: #041014; border: none; padding: 11px 24px;
+      color: #041014; border: none; padding: 11px 26px;
       border-radius: 999px; font-weight: 700; cursor: pointer;
     }
   </style>
 </head>
 <body>
   <div class="header">
-    <h1>Dual Bellows Control Systems</h1>
-    <p>Synchronize System A &amp; System B across multiple furnaces, retrograde arms, and charged nodes</p>
+    <h1>Mechanical Maze</h1>
+    <p>Navigate through the rails, charged nodes, and rotating planetary arms using bellows air bursts to reach the destination</p>
   </div>
 
-  <div class="main-wrap">
-    <div class="canvas-card">
-      <div class="top-overlay">
-        <div class="badge" id="armBadge">ARMS: PROGRADE ↻</div>
-        <div class="badge" id="nodeBadge" style="color: #4deeea; border-color: #4deeea;">NODES ALIGNED: 0 / 2</div>
-      </div>
-      <canvas id="forgeCanvas" width="1080" height="370"></canvas>
-
-      <div class="overlay-complete" id="completeOverlay">
-        <h2>Systems Synchronized!</h2>
-        <p>Both independent bellows systems, retrograde arms, and charged nodes are in complete harmony!</p>
-        <button class="btn-reset" id="resetBtn" type="button">Next Phase</button>
-      </div>
+  <div class="shell">
+    <div class="top-bar">
+      <span>Nodes Collected: <strong id="nodesVal" style="color: #f5b942;">0 / 3</strong></span>
+      <span>Hits: <strong id="hitsVal" style="color: #ff4d6d;">0</strong></span>
+      <button class="ctrl-btn" id="resetBtn" type="button" style="padding: 5px 12px;">Reset</button>
     </div>
 
-    <div class="controls-grid">
-      <!-- System A -->
-      <div class="panel">
-        <div class="panel-title" style="color: #4deeea;">System A (Left)</div>
-        <div>
-          <div class="meter-row"><span>Bellows A Pressure</span><strong id="pAVal">45%</strong></div>
-          <div class="track"><div class="fill fill-a" id="pAFill"></div></div>
-        </div>
-        <div class="btn-row">
-          <button class="ctrl-btn" id="pumpABtn" type="button">Pump A [Q]</button>
-          <button class="ctrl-btn" id="ventABtn" type="button">Vent A [A]</button>
-        </div>
-      </div>
+    <canvas id="mazeCanvas" width="880" height="460"></canvas>
 
-      <!-- Sync Center -->
-      <div class="panel" style="text-align:center; justify-content:center;">
-        <div class="panel-title" style="color: #36e29b;">Dual System Sync</div>
-        <div class="meter-row" style="justify-content:center;"><strong id="stabVal">0.0 / 10.0s</strong></div>
-        <div class="track"><div class="fill fill-sync" id="stabFill"></div></div>
-        <button class="ctrl-btn" id="alignNodesBtn" type="button" style="border-color:#f5b942; color:#f5b942;">
-          Align Charged Nodes [Space]
-        </button>
-      </div>
+    <div class="controls-bar">
+      <button class="ctrl-btn" id="upBtn" type="button">Bellows ↑ [W]</button>
+      <button class="ctrl-btn" id="leftBtn" type="button">Bellows ← [A]</button>
+      <button class="ctrl-btn" id="downBtn" type="button">Bellows ↓ [S]</button>
+      <button class="ctrl-btn" id="rightBtn" type="button">Bellows → [D]</button>
+    </div>
 
-      <!-- System B -->
-      <div class="panel">
-        <div class="panel-title" style="color: #e879f9;">System B (Right)</div>
-        <div>
-          <div class="meter-row"><span>Bellows B Pressure</span><strong id="pBVal">70%</strong></div>
-          <div class="track"><div class="fill fill-b" id="pBFill"></div></div>
-        </div>
-        <div class="btn-row">
-          <button class="ctrl-btn" id="pumpBBtn" type="button">Pump B [E]</button>
-          <button class="ctrl-btn" id="ventBBtn" type="button">Vent B [D]</button>
-        </div>
-      </div>
+    <div class="overlay-complete" id="completeOverlay">
+      <h2>Destination Reached!</h2>
+      <p id="completeMsg">You navigated the mechanical maze and completed the phase!</p>
+      <button class="btn-primary" id="replayBtn" type="button">Play Again</button>
     </div>
   </div>
 
   <script>
     (() => {
-      const canvas = document.getElementById('forgeCanvas');
+      const canvas = document.getElementById('mazeCanvas');
       const ctx = canvas.getContext('2d');
 
-      const armBadge = document.getElementById('armBadge');
-      const nodeBadge = document.getElementById('nodeBadge');
-      const pAVal = document.getElementById('pAVal');
-      const pAFill = document.getElementById('pAFill');
-      const pBVal = document.getElementById('pBVal');
-      const pBFill = document.getElementById('pBFill');
-      const stabVal = document.getElementById('stabVal');
-      const stabFill = document.getElementById('stabFill');
+      const nodesVal = document.getElementById('nodesVal');
+      const hitsVal = document.getElementById('hitsVal');
       const completeOverlay = document.getElementById('completeOverlay');
+      const completeMsg = document.getElementById('completeMsg');
 
-      const REQUIRED_SYNC = 10.0;
-      let pA = 45;
-      let pB = 70;
-      let stability = 0;
-      let armAngle = 0;
-      let dir = 1;
-      let revTimer = 4.0;
+      const player = { x: 65, y: 230, vx: 0, vy: 0, r: 14 };
+      const goal = { x: 815, y: 230, r: 28 };
+      let hits = 0;
       let phaseComplete = false;
+      let armAngle = 0;
 
-      const nodes = [
-        { x: 380, y: 185, color: '#4deeea', aligned: false },
-        { x: 700, y: 185, color: '#e879f9', aligned: false },
+      // Maze Walls
+      const walls = [
+        { x: 180, y: 0, w: 22, h: 170 },
+        { x: 180, y: 290, w: 22, h: 170 },
+        { x: 430, y: 120, w: 22, h: 220 },
+        { x: 650, y: 0, w: 22, h: 165 },
+        { x: 650, y: 295, w: 22, h: 165 },
       ];
 
-      function adjA(d) { if (!phaseComplete) pA = Math.max(0, Math.min(100, pA + d)); }
-      function adjB(d) { if (!phaseComplete) pB = Math.max(0, Math.min(100, pB + d)); }
+      // Rotating Planetary Arms
+      const arms = [
+        { cx: 310, cy: 130, len: 68, speed: 1.5, color: '#4deeea' },
+        { cx: 310, cy: 330, len: 68, speed: -1.6, color: '#f5b942' },
+        { cx: 545, cy: 230, len: 82, speed: 1.8, color: '#e879f9' },
+      ];
 
-      function alignNodes() {
-        if (phaseComplete) return;
-        nodes.forEach((n) => { n.aligned = true; });
+      // Charged Nodes along the rails
+      let nodes = [];
+
+      function reset() {
+        player.x = 65; player.y = 230; player.vx = 0; player.vy = 0;
+        hits = 0;
+        phaseComplete = false;
+        nodes = [
+          { x: 120, y: 110, color: '#4deeea', symbol: '+', collected: false },
+          { x: 310, y: 230, color: '#f5b942', symbol: '~', collected: false },
+          { x: 740, y: 350, color: '#e879f9', symbol: '-', collected: false },
+        ];
+        completeOverlay.classList.remove('visible');
+        updateUI();
       }
 
-      document.getElementById('pumpABtn').addEventListener('click', () => adjA(10));
-      document.getElementById('ventABtn').addEventListener('click', () => adjA(-10));
-      document.getElementById('pumpBBtn').addEventListener('click', () => adjB(10));
-      document.getElementById('ventBBtn').addEventListener('click', () => adjB(-10));
-      document.getElementById('alignNodesBtn').addEventListener('click', alignNodes);
+      function blast(dx, dy) {
+        if (phaseComplete) return;
+        player.vx += dx * 210;
+        player.vy += dy * 210;
+      }
 
-      canvas.addEventListener('click', (e) => {
-        const rect = canvas.getBoundingClientRect();
-        const mx = (e.clientX - rect.left) * (canvas.width / rect.width);
-        const my = (e.clientY - rect.top) * (canvas.height / rect.height);
-        nodes.forEach((n) => {
-          if (Math.hypot(mx - n.x, my - n.y) < 30) n.aligned = true;
-        });
-      });
+      document.getElementById('upBtn').addEventListener('click', () => blast(0, -1));
+      document.getElementById('downBtn').addEventListener('click', () => blast(0, 1));
+      document.getElementById('leftBtn').addEventListener('click', () => blast(-1, 0));
+      document.getElementById('rightBtn').addEventListener('click', () => blast(1, 0));
+      document.getElementById('resetBtn').addEventListener('click', reset);
+      document.getElementById('replayBtn').addEventListener('click', reset);
 
       window.addEventListener('keydown', (e) => {
-        if (e.code === 'KeyQ') adjA(10);
-        if (e.code === 'KeyA') adjA(-10);
-        if (e.code === 'KeyE') adjB(10);
-        if (e.code === 'KeyD') adjB(-10);
-        if (e.code === 'Space') { e.preventDefault(); alignNodes(); }
+        if (e.code === 'KeyW' || e.code === 'ArrowUp') blast(0, -1);
+        if (e.code === 'KeyS' || e.code === 'ArrowDown') blast(0, 1);
+        if (e.code === 'KeyA' || e.code === 'ArrowLeft') blast(-1, 0);
+        if (e.code === 'KeyD' || e.code === 'ArrowRight') blast(1, 0);
       });
 
-      document.getElementById('resetBtn').addEventListener('click', () => {
-        pA = 45; pB = 70; stability = 0; phaseComplete = false;
-        nodes.forEach((n) => { n.aligned = false; });
-        completeOverlay.classList.remove('visible');
-      });
+      function updateUI() {
+        const c = nodes.filter((n) => n.collected).length;
+        nodesVal.textContent = `${c} / ${nodes.length}`;
+        hitsVal.textContent = hits;
+      }
 
       let lastTime = performance.now();
       function loop(now) {
         const dt = Math.min(0.05, (now - lastTime) / 1000);
         lastTime = now;
         update(dt);
-        render(now / 1000);
+        render();
         requestAnimationFrame(loop);
       }
 
       function update(dt) {
-        revTimer -= dt;
-        if (revTimer <= 0) {
-          dir *= -1;
-          revTimer = 3.2 + Math.random() * 2.5;
-          if (Math.random() < 0.65) nodes[Math.floor(Math.random() * 2)].aligned = false;
-        }
-        armAngle += dir * 1.4 * dt;
+        armAngle += dt;
+        if (phaseComplete) return;
 
-        if (!phaseComplete) {
-          // Slight natural drift
-          pA = Math.max(5, Math.min(95, pA + (Math.sin(armAngle) * 4) * dt));
-          pB = Math.max(5, Math.min(95, pB - (Math.sin(armAngle) * 4) * dt));
+        // Air damping & movement
+        player.vx *= Math.pow(0.28, dt);
+        player.vy *= Math.pow(0.28, dt);
+        player.x += player.vx * dt;
+        player.y += player.vy * dt;
 
-          const alignedCount = nodes.filter((n) => n.aligned).length;
-          const synced = Math.abs(pA - pB) <= 10 && pA >= 35 && pA <= 75 && alignedCount === 2;
+        // Bounds
+        if (player.x < player.r) { player.x = player.r; player.vx *= -0.5; }
+        if (player.x > canvas.width - player.r) { player.x = canvas.width - player.r; player.vx *= -0.5; }
+        if (player.y < player.r) { player.y = player.r; player.vy *= -0.5; }
+        if (player.y > canvas.height - player.r) { player.y = canvas.height - player.r; player.vy *= -0.5; }
 
-          if (synced) {
-            stability = Math.min(REQUIRED_SYNC, stability + dt);
-            if (stability >= REQUIRED_SYNC) {
-              phaseComplete = true;
-              completeOverlay.classList.add('visible');
-            }
+        // Wall collisions
+        for (const w of walls) {
+          const cx = Math.max(w.x, Math.min(player.x, w.x + w.w));
+          const cy = Math.max(w.y, Math.min(player.y, w.y + w.h));
+          const dist = Math.hypot(player.x - cx, player.y - cy);
+          if (dist < player.r) {
+            const nx = (player.x - cx) / (dist || 1);
+            const ny = (player.y - cy) / (dist || 1);
+            player.x = cx + nx * player.r;
+            player.y = cy + ny * player.r;
+            player.vx *= -0.4;
+            player.vy *= -0.4;
           }
-
-          armBadge.textContent = dir === 1 ? 'ARMS: PROGRADE ↻' : 'ARMS: RETROGRADE ↺';
-          armBadge.style.color = dir === 1 ? '#f5b942' : '#ff4d6d';
-          nodeBadge.textContent = `NODES ALIGNED: ${alignedCount} / 2`;
         }
 
-        pAVal.textContent = `${Math.round(pA)}%`;
-        pAFill.style.width = `${pA.toFixed(1)}%`;
-        pBVal.textContent = `${Math.round(pB)}%`;
-        pBFill.style.width = `${pB.toFixed(1)}%`;
-        stabVal.textContent = `${stability.toFixed(1)} / ${REQUIRED_SYNC.toFixed(1)}s`;
-        stabFill.style.width = `${((stability / REQUIRED_SYNC) * 100).toFixed(1)}%`;
+        // Planetary Arm collisions
+        for (const a of arms) {
+          const ang = armAngle * a.speed;
+          const ax = a.cx + Math.cos(ang) * a.len;
+          const ay = a.cy + Math.sin(ang) * a.len;
+          if (Math.hypot(player.x - ax, player.y - ay) < player.r + 12) {
+            player.x = 65; player.y = 230;
+            player.vx = 0; player.vy = 0;
+            hits++;
+            updateUI();
+          }
+        }
+
+        // Collect charged nodes
+        for (const n of nodes) {
+          if (!n.collected && Math.hypot(player.x - n.x, player.y - n.y) < player.r + 16) {
+            n.collected = true;
+            updateUI();
+          }
+        }
+
+        // Goal check
+        if (Math.hypot(player.x - goal.x, player.y - goal.y) < player.r + goal.r) {
+          phaseComplete = true;
+          const c = nodes.filter((n) => n.collected).length;
+          completeMsg.textContent = `Reached the final destination with ${c}/3 nodes collected and ${hits} arm hit(s)!`;
+          completeOverlay.classList.add('visible');
+        }
       }
 
-      function render(t) {
+      function render() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        // Conduits connecting 3 Furnaces
-        ctx.strokeStyle = '#334155';
-        ctx.lineWidth = 6;
-        ctx.beginPath();
-        ctx.moveTo(220, 185);
-        ctx.lineTo(860, 185);
-        ctx.stroke();
-
-        // 3 Celestial Furnaces
-        [
-          { x: 220, label: 'FURNACE 1', p: pA, col: '#4deeea' },
-          { x: 540, label: 'FURNACE 2', p: (pA + pB) / 2, col: '#f5b942' },
-          { x: 860, label: 'FURNACE 3', p: pB, col: '#e879f9' },
-        ].forEach((f) => {
-          ctx.fillStyle = '#1b2038';
-          ctx.strokeStyle = f.col;
-          ctx.lineWidth = 3;
+        // Background Rails
+        [110, 230, 350].forEach((y) => {
+          ctx.strokeStyle = 'rgba(130, 170, 255, 0.16)';
+          ctx.lineWidth = 10;
           ctx.beginPath();
-          ctx.arc(f.x, 185, 48, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.moveTo(40, y);
+          ctx.lineTo(840, y);
           ctx.stroke();
-
-          ctx.fillStyle = '#e2e8f0';
-          ctx.font = 'bold 12px Segoe UI, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(f.label, f.x, 182);
-          ctx.fillStyle = f.col;
-          ctx.fillText(`${Math.round(f.p)}%`, f.x, 200);
         });
 
-        // Retrograde Arms around Center Furnace
-        [0, Math.PI].forEach((off) => {
-          const a = armAngle + off;
-          const ax = 540 + Math.cos(a) * 95;
-          const ay = 185 + Math.sin(a) * 95;
-          ctx.strokeStyle = '#cbd5e1';
-          ctx.lineWidth = 4;
+        // Maze Walls
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 2;
+        for (const w of walls) {
           ctx.beginPath();
-          ctx.moveTo(540, 185);
+          ctx.roundRect(w.x, w.y, w.w, w.h, 6);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Goal Portal
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(goal.x, goal.y, goal.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(54, 226, 155, 0.25)';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#36e29b';
+        ctx.stroke();
+        ctx.fillStyle = '#36e29b';
+        ctx.font = 'bold 12px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('EXIT', goal.x, goal.y);
+        ctx.restore();
+
+        // Charged Nodes
+        for (const n of nodes) {
+          if (n.collected) continue;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, 16, 0, Math.PI * 2);
+          ctx.fillStyle = n.color;
+          ctx.shadowColor = n.color;
+          ctx.shadowBlur = 14;
+          ctx.fill();
+          ctx.fillStyle = '#060812';
+          ctx.font = 'bold 16px Segoe UI, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(n.symbol, n.x, n.y + 1);
+          ctx.restore();
+        }
+
+        // Rotating Planetary Arms
+        for (const a of arms) {
+          const ang = armAngle * a.speed;
+          const ax = a.cx + Math.cos(ang) * a.len;
+          const ay = a.cy + Math.sin(ang) * a.len;
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(a.cx, a.cy);
           ctx.lineTo(ax, ay);
           ctx.stroke();
 
-          ctx.fillStyle = dir === 1 ? '#f5b942' : '#ff4d6d';
+          ctx.fillStyle = a.color;
           ctx.beginPath();
-          ctx.arc(ax, ay, 10, 0, Math.PI * 2);
+          ctx.arc(ax, ay, 12, 0, Math.PI * 2);
           ctx.fill();
-        });
 
-        // Charged Nodes
-        nodes.forEach((n) => {
-          const pulse = n.aligned ? 0 : Math.sin(t * 7) * 4;
-          ctx.save();
+          ctx.fillStyle = '#1e293b';
           ctx.beginPath();
-          ctx.arc(n.x, n.y, 20 + pulse, 0, Math.PI * 2);
-          ctx.fillStyle = n.aligned ? '#36e29b' : '#ff4d6d';
+          ctx.arc(a.cx, a.cy, 8, 0, Math.PI * 2);
           ctx.fill();
-          ctx.lineWidth = 2.5;
-          ctx.strokeStyle = '#fff';
-          ctx.stroke();
-          ctx.restore();
-        });
+        }
+
+        // Player Navigator
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = '#4deeea';
+        ctx.shadowBlur = 18;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#4deeea';
+        ctx.stroke();
+        ctx.restore();
       }
 
+      reset();
       requestAnimationFrame(loop);
     })();
   </script>
