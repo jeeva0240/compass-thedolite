@@ -3,24 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Giant Celestial Gate — Retrograde Arms &amp; Bellows</title>
+  <title>Ancient Chamber — Giant Brass Orrery</title>
   <style>
     :root {
-      --bg-deep: #060812;
-      --bg-panel: rgba(13, 17, 34, 0.88);
-      --border-glow: rgba(130, 170, 255, 0.25);
-      --text-main: #e8eefc;
-      --text-muted: #8b9bb8;
-      --accent-gold: #f5b942;
+      --bg-deep: #09070d;
+      --bg-panel: rgba(20, 16, 26, 0.9);
+      --border-brass: rgba(217, 165, 67, 0.4);
+      --text-main: #f6efe2;
+      --text-muted: #b09e82;
+      --accent-brass: #e0a943;
       --accent-cyan: #4deeea;
+      --accent-magenta: #e879f9;
       --accent-emerald: #36e29b;
-      --accent-crimson: #ff4d6d;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
 
     body {
-      background: radial-gradient(circle at 50% 35%, #141a3a 0%, var(--bg-deep) 78%);
+      background: radial-gradient(circle at 50% 35%, #231926 0%, var(--bg-deep) 78%);
       color: var(--text-main);
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       min-height: 100vh;
@@ -36,7 +36,7 @@
       font-size: 1.65rem;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      background: linear-gradient(90deg, #fceabb, #f5b942, #4deeea);
+      background: linear-gradient(90deg, #fceabb, #e0a943, #4deeea);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -45,12 +45,12 @@
     .shell {
       position: relative;
       width: 100%;
-      max-width: 860px;
+      max-width: 900px;
       background: var(--bg-panel);
-      border: 1px solid var(--border-glow);
+      border: 1px solid var(--border-brass);
       border-radius: 16px;
       overflow: hidden;
-      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
     }
 
     .top-bar {
@@ -58,263 +58,271 @@
       justify-content: space-between;
       align-items: center;
       padding: 10px 18px;
-      background: rgba(8, 11, 24, 0.8);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      font-size: 0.85rem;
+      background: rgba(12, 9, 16, 0.85);
+      border-bottom: 1px solid rgba(217, 165, 67, 0.2);
+      font-size: 0.84rem;
     }
 
-    canvas#gateCanvas { width: 100%; height: 440px; display: block; }
+    canvas#orreryCanvas { width: 100%; height: 440px; display: block; cursor: pointer; }
 
     .controls-bar {
-      display: flex;
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 12px;
       align-items: center;
-      justify-content: space-between;
-      gap: 14px;
       padding: 14px 18px;
-      background: rgba(8, 11, 24, 0.86);
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      flex-wrap: wrap;
+      background: rgba(12, 9, 16, 0.9);
+      border-top: 1px solid rgba(217, 165, 67, 0.2);
     }
+    @media (max-width: 720px) { .controls-bar { grid-template-columns: 1fr; } }
 
-    .meter-wrap { flex: 1; min-width: 200px; }
     .meter-row {
       display: flex; justify-content: space-between;
       font-size: 0.76rem; color: var(--text-muted); margin-bottom: 4px;
     }
-    .meter-row strong { color: var(--accent-gold); font-size: 0.9rem; }
+    .meter-row strong { color: var(--accent-brass); }
 
     .track {
-      height: 14px; background: #12162b; border-radius: 999px;
-      overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.12);
+      height: 14px; background: #14101c; border-radius: 999px;
+      overflow: hidden; border: 1px solid rgba(217, 165, 67, 0.3);
     }
     .fill {
       height: 100%; width: 0%;
-      background: linear-gradient(90deg, #f5b942, #4deeea, #36e29b);
-      transition: width 0.06s linear;
+      background: linear-gradient(90deg, #b45309, #e0a943, #36e29b);
+      transition: width 0.08s linear;
     }
 
     .btn-group { display: flex; gap: 8px; }
     .ctrl-btn {
-      padding: 10px 16px; border-radius: 10px;
-      border: 1px solid var(--border-glow);
-      background: #161f3b; color: var(--text-main);
-      font-size: 0.84rem; font-weight: 700; cursor: pointer;
+      padding: 10px 14px; border-radius: 10px;
+      border: 1px solid var(--border-brass);
+      background: #231a29; color: var(--text-main);
+      font-size: 0.82rem; font-weight: 700; cursor: pointer;
     }
     .ctrl-btn:hover { border-color: var(--accent-cyan); }
-    .btn-pump { border-color: var(--accent-gold); color: #fde68a; }
+
+    .btn-activate {
+      padding: 11px 20px; border-radius: 999px; border: none;
+      font-size: 0.85rem; font-weight: 800; letter-spacing: 0.05em;
+      text-transform: uppercase; background: #2c2433; color: #7a6d85;
+      cursor: not-allowed;
+    }
+    .btn-activate.ready {
+      cursor: pointer;
+      background: linear-gradient(90deg, #e0a943, #36e29b);
+      color: #0b080f;
+      box-shadow: 0 0 22px rgba(224, 169, 67, 0.45);
+    }
 
     .overlay-complete {
       position: absolute; inset: 0;
-      background: rgba(6, 8, 18, 0.72);
-      backdrop-filter: blur(4px);
+      background: rgba(9, 7, 13, 0.88);
+      backdrop-filter: blur(8px);
       display: none; flex-direction: column;
       align-items: center; justify-content: center;
       text-align: center; padding: 24px; z-index: 10;
     }
     .overlay-complete.visible { display: flex; }
-    .overlay-complete h2 { font-size: 2rem; color: var(--accent-emerald); letter-spacing: 0.12em; margin-bottom: 8px; }
+    .overlay-complete h2 { font-size: 1.9rem; color: var(--accent-brass); letter-spacing: 0.12em; margin-bottom: 8px; }
     .overlay-complete p { color: var(--text-main); margin-bottom: 18px; }
     .btn-primary {
-      background: linear-gradient(90deg, #10b981, #06b6d4);
-      color: #041014; border: none; padding: 12px 28px;
+      background: linear-gradient(90deg, #e0a943, #36e29b);
+      color: #0b080f; border: none; padding: 12px 26px;
       border-radius: 999px; font-weight: 700; cursor: pointer;
     }
   </style>
 </head>
 <body>
   <div class="header">
-    <h1>Giant Celestial Gate</h1>
-    <p>Match the bellows valve to the retrograde planetary arms and pump air to open the celestial gate</p>
+    <h1>Ancient Chamber — Brass Orrery</h1>
+    <p>Energize the charged nodes across the interconnected rails and pump both bellows to activate the ancient machine</p>
   </div>
 
   <div class="shell">
     <div class="top-bar">
-      <span id="armBadge" style="color: #4deeea; font-weight: 700;">ARMS: PROGRADE ↻</span>
-      <span id="valveBadge" style="color: #36e29b; font-weight: 700;">VALVE: MATCHED</span>
+      <span>Charged Nodes: <strong id="nodesVal" style="color: #4deeea;">0 / 3</strong></span>
+      <span>Bellows Power: <strong id="powerVal" style="color: #e0a943;">0%</strong></span>
       <button class="ctrl-btn" id="resetBtn" type="button" style="padding: 5px 12px;">Reset</button>
     </div>
 
-    <canvas id="gateCanvas" width="860" height="440"></canvas>
+    <canvas id="orreryCanvas" width="900" height="440"></canvas>
 
     <div class="controls-bar">
-      <div class="meter-wrap">
-        <div class="meter-row">
-          <span>Gate Activation Charge</span>
-          <strong id="chargeVal">0%</strong>
-        </div>
-        <div class="track"><div class="fill" id="chargeFill"></div></div>
+      <div>
+        <div class="meter-row"><span>Orrery Pressure &amp; Power</span><strong id="powerPct">0%</strong></div>
+        <div class="track"><div class="fill" id="powerFill"></div></div>
       </div>
       <div class="btn-group">
-        <button class="ctrl-btn" id="valveBtn" type="button">Flip Valve [R]</button>
-        <button class="ctrl-btn btn-pump" id="pumpBtn" type="button">Pump Bellows [Space]</button>
+        <button class="ctrl-btn" id="pumpLBtn" type="button">Pump Left [Q]</button>
+        <button class="ctrl-btn" id="pumpRBtn" type="button">Pump Right [E]</button>
       </div>
+      <button class="btn-activate" id="activateBtn" type="button" disabled>Activate Machine [Space]</button>
     </div>
 
     <div class="overlay-complete" id="completeOverlay">
-      <h2>Celestial Gate Opened!</h2>
-      <p>The rotating mechanisms aligned and the ancient portal stands open. Phase complete!</p>
-      <button class="btn-primary" id="replayBtn" type="button">Open Again</button>
+      <h2>Ancient Machine Activated!</h2>
+      <p>The giant brass orrery illuminates the chamber in full celestial harmony. Phase complete!</p>
+      <button class="btn-primary" id="replayBtn" type="button">Activate Again</button>
     </div>
   </div>
 
   <script>
     (() => {
-      const canvas = document.getElementById('gateCanvas');
+      const canvas = document.getElementById('orreryCanvas');
       const ctx = canvas.getContext('2d');
 
-      const armBadge = document.getElementById('armBadge');
-      const valveBadge = document.getElementById('valveBadge');
-      const chargeVal = document.getElementById('chargeVal');
-      const chargeFill = document.getElementById('chargeFill');
+      const nodesVal = document.getElementById('nodesVal');
+      const powerVal = document.getElementById('powerVal');
+      const powerPct = document.getElementById('powerPct');
+      const powerFill = document.getElementById('powerFill');
+      const activateBtn = document.getElementById('activateBtn');
       const completeOverlay = document.getElementById('completeOverlay');
 
-      let charge = 0; // 0..100
-      let gateOpen = 0; // 0..1 animation
-      let armAngle = 0;
-      let dir = 1; // 1 = PROGRADE, -1 = RETROGRADE
-      let valveDir = 1;
-      let revTimer = 4.0;
+      let power = 0;
+      let angle = 0;
       let phaseComplete = false;
 
-      function flipValve() {
-        valveDir *= -1;
+      const nodes = [
+        { x: 190, y: 120, color: '#4deeea', symbol: '+', charged: false },
+        { x: 710, y: 120, color: '#e0a943', symbol: '~', charged: false },
+        { x: 450, y: 375, color: '#e879f9', symbol: '-', charged: false },
+      ];
+
+      function pump(amount = 14) {
+        if (phaseComplete) return;
+        power = Math.min(100, power + amount);
       }
 
-      function pump() {
+      function toggleNode(i) {
         if (phaseComplete) return;
-        if (valveDir === dir) {
-          charge = Math.min(100, charge + 9);
-        } else {
-          charge = Math.max(0, charge - 6);
-        }
+        nodes[i].charged = true;
+      }
+
+      function activate() {
+        if (activateBtn.disabled || phaseComplete) return;
+        phaseComplete = true;
+        completeOverlay.classList.add('visible');
       }
 
       function reset() {
-        charge = 0; gateOpen = 0; phaseComplete = false;
-        dir = 1; valveDir = 1; revTimer = 4.0;
+        power = 0;
+        phaseComplete = false;
+        nodes.forEach((n) => { n.charged = false; });
         completeOverlay.classList.remove('visible');
       }
 
-      document.getElementById('valveBtn').addEventListener('click', flipValve);
-      document.getElementById('pumpBtn').addEventListener('click', pump);
+      document.getElementById('pumpLBtn').addEventListener('click', () => pump(14));
+      document.getElementById('pumpRBtn').addEventListener('click', () => pump(14));
+      activateBtn.addEventListener('click', activate);
       document.getElementById('resetBtn').addEventListener('click', reset);
       document.getElementById('replayBtn').addEventListener('click', reset);
 
+      canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = (e.clientX - rect.left) * (canvas.width / rect.width);
+        const my = (e.clientY - rect.top) * (canvas.height / rect.height);
+        nodes.forEach((n, i) => {
+          if (Math.hypot(mx - n.x, my - n.y) < 32) toggleNode(i);
+        });
+      });
+
       window.addEventListener('keydown', (e) => {
-        if (e.code === 'KeyR') flipValve();
-        if (e.code === 'Space') { e.preventDefault(); pump(); }
+        if (e.code === 'KeyQ' || e.code === 'KeyE') pump(14);
+        if (e.code === 'Digit1') toggleNode(0);
+        if (e.code === 'Digit2') toggleNode(1);
+        if (e.code === 'Digit3') toggleNode(2);
+        if (e.code === 'Space') { e.preventDefault(); activate(); }
       });
 
       let lastTime = performance.now();
       function loop(now) {
         const dt = Math.min(0.05, (now - lastTime) / 1000);
         lastTime = now;
-        update(dt);
+        angle += (0.5 + (power / 100) * 1.8) * dt;
+
+        if (!phaseComplete) {
+          power = Math.max(0, power - 2.2 * dt);
+        }
+
+        const chargedCount = nodes.filter((n) => n.charged).length;
+        nodesVal.textContent = `${chargedCount} / 3`;
+        powerVal.textContent = `${Math.round(power)}%`;
+        powerPct.textContent = `${Math.round(power)}%`;
+        powerFill.style.width = `${power.toFixed(1)}%`;
+
+        const ready = chargedCount === 3 && power >= 100;
+        activateBtn.disabled = !ready;
+        activateBtn.classList.toggle('ready', ready);
+
         render();
         requestAnimationFrame(loop);
       }
 
-      function update(dt) {
-        revTimer -= dt;
-        if (revTimer <= 0 && !phaseComplete) {
-          dir *= -1;
-          revTimer = 3.2 + Math.random() * 2.4;
-        }
-        armAngle += dir * (0.9 + (charge / 100) * 1.4) * dt;
-
-        if (!phaseComplete) {
-          charge = Math.max(0, charge - 3.5 * dt);
-          if (charge >= 100) {
-            phaseComplete = true;
-            completeOverlay.classList.add('visible');
-          }
-        } else {
-          gateOpen = Math.min(1, gateOpen + dt * 0.9);
-        }
-
-        const matched = valveDir === dir;
-        armBadge.textContent = dir === 1 ? 'ARMS: PROGRADE ↻' : 'ARMS: RETROGRADE ↺';
-        armBadge.style.color = dir === 1 ? '#4deeea' : '#e879f9';
-
-        valveBadge.textContent = matched ? 'VALVE: MATCHED' : 'VALVE: MISMATCH [R]';
-        valveBadge.style.color = matched ? '#36e29b' : '#ff4d6d';
-
-        chargeVal.textContent = `${Math.round(charge)}%`;
-        chargeFill.style.width = `${charge.toFixed(1)}%`;
-      }
-
       function render() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        const cx = 430;
-        const cy = 220;
+        const cx = 450;
+        const cy = 215;
 
-        // Radiant portal behind gate
-        const portal = ctx.createRadialGradient(cx, cy, 10, cx, cy, 130 + gateOpen * 80);
-        portal.addColorStop(0, `rgba(77, 238, 234, ${0.25 + (charge / 100) * 0.6})`);
-        portal.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = portal;
-        ctx.beginPath();
-        ctx.arc(cx, cy, 200, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Outer Rotating Gate Ring
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(armAngle * 0.5);
-        ctx.strokeStyle = '#f5b942';
-        ctx.lineWidth = 8;
-        ctx.setLineDash([28, 12]);
-        ctx.beginPath();
-        ctx.arc(0, 0, 155, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.restore();
-
-        // Giant Sliding Gate Doors (split left & right as gateOpen -> 1)
-        const slide = gateOpen * 125;
-        ctx.fillStyle = '#1b223d';
-        ctx.strokeStyle = '#f5b942';
-        ctx.lineWidth = 3;
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(cx, cy, 138, 0, Math.PI * 2);
-        ctx.clip();
-
-        ctx.fillRect(cx - 140 - slide, cy - 140, 140, 280);
-        ctx.strokeRect(cx - 140 - slide, cy - 140, 140, 280);
-
-        ctx.fillRect(cx + slide, cy - 140, 140, 280);
-        ctx.strokeRect(cx + slide, cy - 140, 140, 280);
-        ctx.restore();
-
-        // Retrograde Planetary Arms
-        [0, Math.PI].forEach((off) => {
-          const a = armAngle + off;
-          const ax = cx + Math.cos(a) * 185;
-          const ay = cy + Math.sin(a) * 185;
-          ctx.strokeStyle = '#cbd5e1';
-          ctx.lineWidth = 5;
+        // Interconnected Rail Conduits to Nodes
+        nodes.forEach((n) => {
+          ctx.strokeStyle = n.charged ? n.color : 'rgba(217, 165, 67, 0.25)';
+          ctx.lineWidth = n.charged ? 4 : 2;
           ctx.beginPath();
-          ctx.moveTo(cx + Math.cos(a) * 145, cy + Math.sin(a) * 145);
-          ctx.lineTo(ax, ay);
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(n.x, n.y);
           ctx.stroke();
-
-          ctx.fillStyle = dir === 1 ? '#4deeea' : '#e879f9';
-          ctx.beginPath();
-          ctx.arc(ax, ay, 14, 0, Math.PI * 2);
-          ctx.fill();
         });
 
-        // Bellows on left & right sides
-        [-310, 310].forEach((dx) => {
-          ctx.fillStyle = '#2b1d3d';
-          ctx.strokeStyle = '#7c3aed';
-          ctx.lineWidth = 2;
+        // Giant Brass Orrery Rings
+        [150, 112, 74].forEach((r, idx) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(angle * (idx % 2 === 0 ? 1 : -1.3) * (idx === 0 ? 0.6 : 1));
+          ctx.strokeStyle = phaseComplete ? '#36e29b' : '#e0a943';
+          ctx.lineWidth = idx === 0 ? 5 : 3;
           ctx.beginPath();
-          ctx.roundRect(cx + dx - 32, cy - 24, 64, 48, 8);
-          ctx.fill();
+          ctx.arc(0, 0, r, 0, Math.PI * 2);
           ctx.stroke();
+
+          // Orbiting Planet Sphere
+          ctx.fillStyle = ['#4deeea', '#e0a943', '#e879f9'][idx];
+          ctx.beginPath();
+          ctx.arc(r, 0, 10 - idx * 1.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // Central Sun Core
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, 28, 0, Math.PI * 2);
+        ctx.fillStyle = '#fceabb';
+        ctx.shadowColor = '#e0a943';
+        ctx.shadowBlur = 20 + (power / 100) * 30;
+        ctx.fill();
+        ctx.restore();
+
+        // Charged Nodes
+        nodes.forEach((n) => {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, 24, 0, Math.PI * 2);
+          ctx.fillStyle = n.charged ? n.color : '#1b1424';
+          if (n.charged) {
+            ctx.shadowColor = n.color;
+            ctx.shadowBlur = 20;
+          }
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = n.charged ? '#fff' : n.color;
+          ctx.stroke();
+
+          ctx.fillStyle = n.charged ? '#09070d' : n.color;
+          ctx.font = 'bold 20px Segoe UI, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(n.symbol, n.x, n.y + 1);
+          ctx.restore();
         });
       }
 
