@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Celestial Furnace — Unstable Pressure Waves</title>
+  <title>Dual Bellows Systems — Retrograde Arms &amp; Charged Nodes</title>
   <style>
     :root {
       --bg-deep: #060812;
@@ -13,6 +13,7 @@
       --text-muted: #8b9bb8;
       --accent-gold: #f5b942;
       --accent-cyan: #4deeea;
+      --accent-magenta: #e879f9;
       --accent-emerald: #36e29b;
       --accent-crimson: #ff4d6d;
     }
@@ -33,24 +34,16 @@
 
     .header { text-align: center; margin-bottom: 12px; }
     .header h1 {
-      font-size: 1.6rem;
-      letter-spacing: 0.12em;
+      font-size: 1.55rem;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
-      background: linear-gradient(90deg, #f5b942, #ff4d6d, #4deeea);
+      background: linear-gradient(90deg, #4deeea, #f5b942, #e879f9);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
     .header p { font-size: 0.84rem; color: var(--text-muted); margin-top: 4px; }
 
-    .layout {
-      display: grid;
-      grid-template-columns: 1fr 300px;
-      gap: 16px;
-      width: 100%;
-      max-width: 1060px;
-    }
-
-    @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+    .main-wrap { width: 100%; max-width: 1100px; display: flex; flex-direction: column; gap: 12px; }
 
     .canvas-card {
       position: relative;
@@ -61,169 +54,138 @@
       box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6);
     }
 
-    canvas#forgeCanvas { width: 100%; height: 470px; display: block; }
+    canvas#forgeCanvas { width: 100%; height: 370px; display: block; cursor: pointer; }
 
     .top-overlay {
-      position: absolute;
-      top: 12px; left: 16px; right: 16px;
-      display: flex;
-      justify-content: space-between;
-      pointer-events: none;
+      position: absolute; top: 12px; left: 16px; right: 16px;
+      display: flex; justify-content: space-between; pointer-events: none;
     }
 
     .badge {
       background: rgba(10, 13, 28, 0.85);
       border: 1px solid rgba(245, 185, 66, 0.4);
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      color: var(--accent-gold);
+      padding: 5px 12px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 700; color: var(--accent-gold);
     }
 
-    .controls-panel {
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 260px 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 860px) { .controls-grid { grid-template-columns: 1fr; } }
+
+    .panel {
       background: var(--bg-panel);
       border: 1px solid var(--border-glow);
-      border-radius: 16px;
-      padding: 16px;
+      border-radius: 14px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 9px;
     }
 
-    .meter-box {
-      background: rgba(7, 9, 20, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 12px;
-      padding: 10px 12px;
-    }
+    .panel-title { font-size: 0.82rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 
-    .meter-header {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 5px;
-      font-size: 0.74rem;
-      color: var(--text-muted);
+    .meter-row {
+      display: flex; justify-content: space-between;
+      font-size: 0.74rem; color: var(--text-muted); margin-bottom: 4px;
     }
-    .meter-header strong { font-size: 1.05rem; color: var(--text-main); font-variant-numeric: tabular-nums; }
+    .meter-row strong { color: var(--text-main); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
 
     .track {
-      position: relative;
-      height: 14px;
-      background: #12162b;
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      height: 13px; background: #12162b; border-radius: 999px;
+      overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.1);
     }
-
-    .zone-temp {
-      position: absolute; top: 0; bottom: 0; left: 52%; width: 28%;
-      background: rgba(54, 226, 155, 0.25);
-      border-left: 2px solid var(--accent-emerald);
-      border-right: 2px solid var(--accent-emerald);
-    }
-
-    .zone-press {
-      position: absolute; top: 0; bottom: 0; left: 25%; width: 50%;
-      background: rgba(77, 238, 234, 0.22);
-      border-left: 2px solid var(--accent-cyan);
-      border-right: 2px solid var(--accent-cyan);
-    }
-
     .fill { height: 100%; width: 0%; transition: width 0.06s linear; }
-    .fill-temp { background: linear-gradient(90deg, #3b82f6, #f59e0b, #ff4d6d); }
-    .fill-press { background: linear-gradient(90deg, #0ea5e9, #4deeea, #ff4d6d); }
-    .fill-stab { background: linear-gradient(90deg, #10b981, #36e29b); }
+    .fill-a { background: linear-gradient(90deg, #0ea5e9, #4deeea); }
+    .fill-b { background: linear-gradient(90deg, #9333ea, #e879f9); }
+    .fill-sync { background: linear-gradient(90deg, #10b981, #36e29b); }
 
     .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .ctrl-btn {
-      padding: 10px 6px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: #161e38;
-      color: var(--text-main);
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
+      padding: 9px 6px; border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: #161e38; color: var(--text-main);
+      font-size: 0.78rem; font-weight: 700; cursor: pointer;
     }
     .ctrl-btn:hover { border-color: var(--accent-cyan); }
 
-    .overlay-result {
-      position: absolute;
-      inset: 0;
+    .overlay-complete {
+      position: absolute; inset: 0;
       background: rgba(6, 8, 18, 0.88);
       backdrop-filter: blur(8px);
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 24px;
-      z-index: 10;
+      display: none; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: 24px; z-index: 10;
     }
-    .overlay-result.visible { display: flex; }
-    .overlay-result h2 { font-size: 1.8rem; margin-bottom: 8px; }
-    .overlay-result p { color: var(--text-main); margin-bottom: 16px; }
+    .overlay-complete.visible { display: flex; }
+    .overlay-complete h2 { font-size: 1.8rem; color: var(--accent-emerald); margin-bottom: 8px; }
+    .overlay-complete p { color: var(--text-main); margin-bottom: 16px; }
     .btn-reset {
       background: linear-gradient(90deg, #10b981, #06b6d4);
-      color: #041014;
-      border: none;
-      padding: 11px 24px;
-      border-radius: 999px;
-      font-weight: 700;
-      cursor: pointer;
+      color: #041014; border: none; padding: 11px 24px;
+      border-radius: 999px; font-weight: 700; cursor: pointer;
     }
   </style>
 </head>
 <body>
   <div class="header">
-    <h1>Celestial Furnace — Pressure Waves</h1>
-    <p>Counter unstable pressure waves with multiple bellows before the timer runs out to stabilize the entire furnace</p>
+    <h1>Dual Bellows Control Systems</h1>
+    <p>Synchronize System A &amp; System B across multiple furnaces, retrograde arms, and charged nodes</p>
   </div>
 
-  <div class="layout">
+  <div class="main-wrap">
     <div class="canvas-card">
       <div class="top-overlay">
-        <div class="badge" id="waveBadge">PRESSURE WAVE: CALM</div>
-        <div class="badge" id="timerBadge" style="color: #4deeea; border-color: #4deeea;">45.0s</div>
+        <div class="badge" id="armBadge">ARMS: PROGRADE ↻</div>
+        <div class="badge" id="nodeBadge" style="color: #4deeea; border-color: #4deeea;">NODES ALIGNED: 0 / 2</div>
       </div>
-      <canvas id="forgeCanvas" width="740" height="470"></canvas>
+      <canvas id="forgeCanvas" width="1080" height="370"></canvas>
 
-      <div class="overlay-result" id="resultOverlay">
-        <h2 id="resultTitle">Phase Complete!</h2>
-        <p id="resultMsg">You stabilized the entire celestial furnace!</p>
-        <button class="btn-reset" id="resetBtn" type="button">Play Again</button>
+      <div class="overlay-complete" id="completeOverlay">
+        <h2>Systems Synchronized!</h2>
+        <p>Both independent bellows systems, retrograde arms, and charged nodes are in complete harmony!</p>
+        <button class="btn-reset" id="resetBtn" type="button">Next Phase</button>
       </div>
     </div>
 
-    <div class="controls-panel">
-      <div class="meter-box">
-        <div class="meter-header"><span>TEMPERATURE (1600–2300 K)</span><strong id="tempVal">1850 K</strong></div>
-        <div class="track"><div class="zone-temp"></div><div class="fill fill-temp" id="tempFill"></div></div>
+    <div class="controls-grid">
+      <!-- System A -->
+      <div class="panel">
+        <div class="panel-title" style="color: #4deeea;">System A (Left)</div>
+        <div>
+          <div class="meter-row"><span>Bellows A Pressure</span><strong id="pAVal">45%</strong></div>
+          <div class="track"><div class="fill fill-a" id="pAFill"></div></div>
+        </div>
+        <div class="btn-row">
+          <button class="ctrl-btn" id="pumpABtn" type="button">Pump A [Q]</button>
+          <button class="ctrl-btn" id="ventABtn" type="button">Vent A [A]</button>
+        </div>
       </div>
 
-      <div class="meter-box">
-        <div class="meter-header"><span>PRESSURE (25%–75%)</span><strong id="pressVal">50%</strong></div>
-        <div class="track"><div class="zone-press"></div><div class="fill fill-press" id="pressFill"></div></div>
+      <!-- Sync Center -->
+      <div class="panel" style="text-align:center; justify-content:center;">
+        <div class="panel-title" style="color: #36e29b;">Dual System Sync</div>
+        <div class="meter-row" style="justify-content:center;"><strong id="stabVal">0.0 / 10.0s</strong></div>
+        <div class="track"><div class="fill fill-sync" id="stabFill"></div></div>
+        <button class="ctrl-btn" id="alignNodesBtn" type="button" style="border-color:#f5b942; color:#f5b942;">
+          Align Charged Nodes [Space]
+        </button>
       </div>
 
-      <div class="meter-box">
-        <div class="meter-header"><span>FURNACE STABILITY</span><strong id="stabVal">0.0 / 10.0s</strong></div>
-        <div class="track"><div class="fill fill-stab" id="stabFill"></div></div>
+      <!-- System B -->
+      <div class="panel">
+        <div class="panel-title" style="color: #e879f9;">System B (Right)</div>
+        <div>
+          <div class="meter-row"><span>Bellows B Pressure</span><strong id="pBVal">70%</strong></div>
+          <div class="track"><div class="fill fill-b" id="pBFill"></div></div>
+        </div>
+        <div class="btn-row">
+          <button class="ctrl-btn" id="pumpBBtn" type="button">Pump B [E]</button>
+          <button class="ctrl-btn" id="ventBBtn" type="button">Vent B [D]</button>
+        </div>
       </div>
-
-      <div class="btn-row">
-        <button class="ctrl-btn" id="pumpLBtn" type="button">Left Pump [Q]</button>
-        <button class="ctrl-btn" id="ventLBtn" type="button">Left Vent [A]</button>
-      </div>
-      <div class="btn-row">
-        <button class="ctrl-btn" id="pumpRBtn" type="button">Right Pump [E]</button>
-        <button class="ctrl-btn" id="ventRBtn" type="button">Right Vent [D]</button>
-      </div>
-      <button class="ctrl-btn" id="pulseBtn" type="button" style="border-color: #36e29b; color: #36e29b;">
-        Stabilize Wave [Space]
-      </button>
     </div>
   </div>
 
@@ -232,57 +194,65 @@
       const canvas = document.getElementById('forgeCanvas');
       const ctx = canvas.getContext('2d');
 
-      const waveBadge = document.getElementById('waveBadge');
-      const timerBadge = document.getElementById('timerBadge');
-      const tempVal = document.getElementById('tempVal');
-      const tempFill = document.getElementById('tempFill');
-      const pressVal = document.getElementById('pressVal');
-      const pressFill = document.getElementById('pressFill');
+      const armBadge = document.getElementById('armBadge');
+      const nodeBadge = document.getElementById('nodeBadge');
+      const pAVal = document.getElementById('pAVal');
+      const pAFill = document.getElementById('pAFill');
+      const pBVal = document.getElementById('pBVal');
+      const pBFill = document.getElementById('pBFill');
       const stabVal = document.getElementById('stabVal');
       const stabFill = document.getElementById('stabFill');
-      const resultOverlay = document.getElementById('resultOverlay');
-      const resultTitle = document.getElementById('resultTitle');
-      const resultMsg = document.getElementById('resultMsg');
+      const completeOverlay = document.getElementById('completeOverlay');
 
-      const MIN_TEMP = 300;
-      const MAX_TEMP = 2800;
-      const REQUIRED_STAB = 10.0;
-
-      let timeLeft = 45.0;
-      let temp = 1850;
-      let pressure = 50;
+      const REQUIRED_SYNC = 10.0;
+      let pA = 45;
+      let pB = 70;
       let stability = 0;
       let armAngle = 0;
-      let waveTimer = 0;
-      let gameOver = false;
-      const waves = [];
+      let dir = 1;
+      let revTimer = 4.0;
+      let phaseComplete = false;
 
-      function adjust(dTemp, dPress) {
-        if (gameOver) return;
-        temp = Math.max(MIN_TEMP, Math.min(MAX_TEMP, temp + dTemp));
-        pressure = Math.max(0, Math.min(100, pressure + dPress));
+      const nodes = [
+        { x: 380, y: 185, color: '#4deeea', aligned: false },
+        { x: 700, y: 185, color: '#e879f9', aligned: false },
+      ];
+
+      function adjA(d) { if (!phaseComplete) pA = Math.max(0, Math.min(100, pA + d)); }
+      function adjB(d) { if (!phaseComplete) pB = Math.max(0, Math.min(100, pB + d)); }
+
+      function alignNodes() {
+        if (phaseComplete) return;
+        nodes.forEach((n) => { n.aligned = true; });
       }
 
-      document.getElementById('pumpLBtn').addEventListener('click', () => adjust(130, 12));
-      document.getElementById('ventLBtn').addEventListener('click', () => adjust(-140, -14));
-      document.getElementById('pumpRBtn').addEventListener('click', () => adjust(130, 12));
-      document.getElementById('ventRBtn').addEventListener('click', () => adjust(-140, -14));
-      document.getElementById('pulseBtn').addEventListener('click', () => {
-        if (gameOver) return;
-        temp += (1950 - temp) * 0.25;
-        pressure += (50 - pressure) * 0.35;
+      document.getElementById('pumpABtn').addEventListener('click', () => adjA(10));
+      document.getElementById('ventABtn').addEventListener('click', () => adjA(-10));
+      document.getElementById('pumpBBtn').addEventListener('click', () => adjB(10));
+      document.getElementById('ventBBtn').addEventListener('click', () => adjB(-10));
+      document.getElementById('alignNodesBtn').addEventListener('click', alignNodes);
+
+      canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = (e.clientX - rect.left) * (canvas.width / rect.width);
+        const my = (e.clientY - rect.top) * (canvas.height / rect.height);
+        nodes.forEach((n) => {
+          if (Math.hypot(mx - n.x, my - n.y) < 30) n.aligned = true;
+        });
       });
 
       window.addEventListener('keydown', (e) => {
-        if (e.code === 'KeyQ' || e.code === 'KeyE') adjust(130, 12);
-        if (e.code === 'KeyA' || e.code === 'KeyD') adjust(-140, -14);
-        if (e.code === 'Space') { e.preventDefault(); document.getElementById('pulseBtn').click(); }
+        if (e.code === 'KeyQ') adjA(10);
+        if (e.code === 'KeyA') adjA(-10);
+        if (e.code === 'KeyE') adjB(10);
+        if (e.code === 'KeyD') adjB(-10);
+        if (e.code === 'Space') { e.preventDefault(); alignNodes(); }
       });
 
       document.getElementById('resetBtn').addEventListener('click', () => {
-        timeLeft = 45.0; temp = 1850; pressure = 50; stability = 0;
-        gameOver = false; waves.length = 0;
-        resultOverlay.classList.remove('visible');
+        pA = 45; pB = 70; stability = 0; phaseComplete = false;
+        nodes.forEach((n) => { n.aligned = false; });
+        completeOverlay.classList.remove('visible');
       });
 
       let lastTime = performance.now();
@@ -290,113 +260,111 @@
         const dt = Math.min(0.05, (now - lastTime) / 1000);
         lastTime = now;
         update(dt);
-        render();
+        render(now / 1000);
         requestAnimationFrame(loop);
       }
 
       function update(dt) {
-        armAngle += 1.3 * dt;
-        if (!gameOver) {
-          timeLeft = Math.max(0, timeLeft - dt);
-          waveTimer += dt;
+        revTimer -= dt;
+        if (revTimer <= 0) {
+          dir *= -1;
+          revTimer = 3.2 + Math.random() * 2.5;
+          if (Math.random() < 0.65) nodes[Math.floor(Math.random() * 2)].aligned = false;
+        }
+        armAngle += dir * 1.4 * dt;
 
-          const waveForce = Math.sin(waveTimer * 2.1) * 14 + Math.cos(waveTimer * 0.9) * 9;
-          pressure = Math.max(0, Math.min(100, pressure + waveForce * dt));
-          temp = Math.max(MIN_TEMP, Math.min(MAX_TEMP, temp + (waveForce * 11 + (pressure - 50) * 1.4) * dt));
+        if (!phaseComplete) {
+          // Slight natural drift
+          pA = Math.max(5, Math.min(95, pA + (Math.sin(armAngle) * 4) * dt));
+          pB = Math.max(5, Math.min(95, pB - (Math.sin(armAngle) * 4) * dt));
 
-          if (Math.random() < 0.04) waves.push({ r: 45, alpha: 0.7 });
+          const alignedCount = nodes.filter((n) => n.aligned).length;
+          const synced = Math.abs(pA - pB) <= 10 && pA >= 35 && pA <= 75 && alignedCount === 2;
 
-          const tempOk = temp >= 1600 && temp <= 2300;
-          const pressOk = pressure >= 25 && pressure <= 75;
-          if (tempOk && pressOk) {
-            stability = Math.min(REQUIRED_STAB, stability + dt);
+          if (synced) {
+            stability = Math.min(REQUIRED_SYNC, stability + dt);
+            if (stability >= REQUIRED_SYNC) {
+              phaseComplete = true;
+              completeOverlay.classList.add('visible');
+            }
           }
 
-          waveBadge.textContent = Math.abs(waveForce) > 12 ? 'PRESSURE WAVE: SURGE!' : 'PRESSURE WAVE: CALM';
-          waveBadge.style.color = Math.abs(waveForce) > 12 ? '#ff4d6d' : '#36e29b';
-
-          if (stability >= REQUIRED_STAB) {
-            gameOver = true;
-            resultTitle.textContent = 'Phase Complete!';
-            resultTitle.style.color = '#36e29b';
-            resultMsg.textContent = `Furnace stabilized with ${timeLeft.toFixed(1)}s remaining!`;
-            resultOverlay.classList.add('visible');
-          } else if (timeLeft <= 0) {
-            gameOver = true;
-            resultTitle.textContent = 'Time Expired!';
-            resultTitle.style.color = '#ff4d6d';
-            resultMsg.textContent = 'The unstable pressure waves overwhelmed the furnace. Try again!';
-            resultOverlay.classList.add('visible');
-          }
+          armBadge.textContent = dir === 1 ? 'ARMS: PROGRADE ↻' : 'ARMS: RETROGRADE ↺';
+          armBadge.style.color = dir === 1 ? '#f5b942' : '#ff4d6d';
+          nodeBadge.textContent = `NODES ALIGNED: ${alignedCount} / 2`;
         }
 
-        for (let i = waves.length - 1; i >= 0; i--) {
-          waves[i].r += 110 * dt;
-          waves[i].alpha -= 0.7 * dt;
-          if (waves[i].alpha <= 0) waves.splice(i, 1);
-        }
-
-        timerBadge.textContent = `${timeLeft.toFixed(1)}s`;
-        tempVal.textContent = `${Math.round(temp)} K`;
-        tempFill.style.width = `${(((temp - MIN_TEMP) / (MAX_TEMP - MIN_TEMP)) * 100).toFixed(1)}%`;
-        pressVal.textContent = `${Math.round(pressure)}%`;
-        pressFill.style.width = `${pressure.toFixed(1)}%`;
-        stabVal.textContent = `${stability.toFixed(1)} / ${REQUIRED_STAB.toFixed(1)}s`;
-        stabFill.style.width = `${((stability / REQUIRED_STAB) * 100).toFixed(1)}%`;
+        pAVal.textContent = `${Math.round(pA)}%`;
+        pAFill.style.width = `${pA.toFixed(1)}%`;
+        pBVal.textContent = `${Math.round(pB)}%`;
+        pBFill.style.width = `${pB.toFixed(1)}%`;
+        stabVal.textContent = `${stability.toFixed(1)} / ${REQUIRED_SYNC.toFixed(1)}s`;
+        stabFill.style.width = `${((stability / REQUIRED_SYNC) * 100).toFixed(1)}%`;
       }
 
-      function render() {
+      function render(t) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        const cx = 370;
-        const cy = 235;
 
-        // Pressure Waves
-        for (const w of waves) {
-          ctx.strokeStyle = `rgba(255, 77, 109, ${w.alpha})`;
+        // Conduits connecting 3 Furnaces
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(220, 185);
+        ctx.lineTo(860, 185);
+        ctx.stroke();
+
+        // 3 Celestial Furnaces
+        [
+          { x: 220, label: 'FURNACE 1', p: pA, col: '#4deeea' },
+          { x: 540, label: 'FURNACE 2', p: (pA + pB) / 2, col: '#f5b942' },
+          { x: 860, label: 'FURNACE 3', p: pB, col: '#e879f9' },
+        ].forEach((f) => {
+          ctx.fillStyle = '#1b2038';
+          ctx.strokeStyle = f.col;
           ctx.lineWidth = 3;
           ctx.beginPath();
-          ctx.arc(cx, cy, w.r, 0, Math.PI * 2);
+          ctx.arc(f.x, 185, 48, 0, Math.PI * 2);
+          ctx.fill();
           ctx.stroke();
-        }
 
-        // Moving Planetary Arms
-        [0, Math.PI].forEach((offset) => {
-          const a = armAngle + offset;
-          const ax = cx + Math.cos(a) * 135;
-          const ay = cy + Math.sin(a) * 135;
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = 'bold 12px Segoe UI, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(f.label, f.x, 182);
+          ctx.fillStyle = f.col;
+          ctx.fillText(`${Math.round(f.p)}%`, f.x, 200);
+        });
+
+        // Retrograde Arms around Center Furnace
+        [0, Math.PI].forEach((off) => {
+          const a = armAngle + off;
+          const ax = 540 + Math.cos(a) * 95;
+          const ay = 185 + Math.sin(a) * 95;
           ctx.strokeStyle = '#cbd5e1';
-          ctx.lineWidth = 5;
+          ctx.lineWidth = 4;
           ctx.beginPath();
-          ctx.moveTo(cx, cy);
+          ctx.moveTo(540, 185);
           ctx.lineTo(ax, ay);
           ctx.stroke();
 
-          ctx.fillStyle = offset === 0 ? '#4deeea' : '#f5b942';
+          ctx.fillStyle = dir === 1 ? '#f5b942' : '#ff4d6d';
           ctx.beginPath();
-          ctx.arc(ax, ay, 14, 0, Math.PI * 2);
+          ctx.arc(ax, ay, 10, 0, Math.PI * 2);
           ctx.fill();
         });
 
-        // Central Celestial Furnace
-        const heatRatio = (temp - MIN_TEMP) / (MAX_TEMP - MIN_TEMP);
-        ctx.fillStyle = `rgb(${Math.floor(90 + heatRatio * 165)}, ${Math.floor(140 - heatRatio * 90)}, 60)`;
-        ctx.strokeStyle = '#f5b942';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.arc(cx, cy, 56, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        // Left & Right Bellows
-        [-220, 220].forEach((dx) => {
-          const h = 44 - (pressure / 100) * 18;
-          ctx.fillStyle = '#2b1d3d';
-          ctx.strokeStyle = '#7c3aed';
-          ctx.lineWidth = 2;
+        // Charged Nodes
+        nodes.forEach((n) => {
+          const pulse = n.aligned ? 0 : Math.sin(t * 7) * 4;
+          ctx.save();
           ctx.beginPath();
-          ctx.roundRect(cx + dx - 30, cy - h / 2, 60, h, 8);
+          ctx.arc(n.x, n.y, 20 + pulse, 0, Math.PI * 2);
+          ctx.fillStyle = n.aligned ? '#36e29b' : '#ff4d6d';
           ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#fff';
           ctx.stroke();
+          ctx.restore();
         });
       }
 
