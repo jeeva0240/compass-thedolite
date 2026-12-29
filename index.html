@@ -3,24 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ultimate Celestial Forge Challenge — Engineer Trophy</title>
+  <title>Legendary Golden Celestial Forge — Master Cartographer Trophy</title>
   <style>
     :root {
-      --bg-deep: #060812;
-      --bg-panel: rgba(13, 17, 34, 0.9);
-      --border-glow: rgba(130, 170, 255, 0.25);
-      --text-main: #e8eefc;
-      --text-muted: #8b9bb8;
-      --accent-gold: #f5b942;
+      --bg-deep: #0a0704;
+      --bg-panel: rgba(24, 18, 10, 0.92);
+      --border-gold: rgba(245, 195, 76, 0.45);
+      --text-main: #fff8e7;
+      --text-muted: #c9b385;
+      --accent-gold: #ffd166;
       --accent-cyan: #4deeea;
+      --accent-magenta: #e879f9;
       --accent-emerald: #36e29b;
-      --accent-crimson: #ff4d6d;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
 
     body {
-      background: radial-gradient(circle at 50% 30%, #161d40 0%, var(--bg-deep) 80%);
+      background: radial-gradient(circle at 50% 30%, #2d1f0a 0%, var(--bg-deep) 80%);
       color: var(--text-main);
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       min-height: 100vh;
@@ -28,369 +28,319 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 14px;
+      padding: 16px;
     }
 
-    .header { text-align: center; margin-bottom: 10px; }
+    .header { text-align: center; margin-bottom: 12px; }
     .header h1 {
-      font-size: 1.6rem;
-      letter-spacing: 0.12em;
+      font-size: 1.7rem;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
-      background: linear-gradient(90deg, #fceabb, #f5b942, #4deeea, #36e29b);
+      background: linear-gradient(90deg, #fff3b0, #ffd166, #f59e0b, #4deeea);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .header p { font-size: 0.82rem; color: var(--text-muted); margin-top: 3px; }
+    .header p { font-size: 0.85rem; color: var(--text-muted); margin-top: 4px; }
 
-    .main-wrap { width: 100%; max-width: 1120px; display: flex; flex-direction: column; gap: 10px; }
+    .shell {
+      position: relative;
+      width: 100%;
+      max-width: 960px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-gold);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 22px 65px rgba(0, 0, 0, 0.75), inset 0 0 40px rgba(255, 209, 102, 0.08);
+    }
 
-    .objectives-bar {
+    .objectives {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      gap: 8px;
+      padding: 10px 14px;
+      background: rgba(12, 9, 5, 0.88);
+      border-bottom: 1px solid rgba(245, 195, 76, 0.25);
     }
-    @media (max-width: 720px) { .objectives-bar { grid-template-columns: 1fr; } }
+    @media (max-width: 720px) { .objectives { grid-template-columns: 1fr; } }
 
-    .obj-pill {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-glow);
+    .pill {
+      padding: 7px 12px;
       border-radius: 10px;
-      padding: 8px 12px;
+      border: 1px solid rgba(245, 195, 76, 0.25);
       font-size: 0.78rem;
       font-weight: 700;
       display: flex;
       justify-content: space-between;
-      align-items: center;
       color: var(--text-muted);
     }
-    .obj-pill.done {
+    .pill.done {
       border-color: var(--accent-emerald);
       color: var(--accent-emerald);
       background: rgba(54, 226, 155, 0.12);
     }
 
-    .canvas-card {
-      position: relative;
-      background: var(--bg-panel);
-      border: 1px solid var(--border-glow);
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65);
-    }
+    canvas#forgeCanvas { width: 100%; height: 400px; display: block; cursor: pointer; }
 
-    canvas#gameCanvas { width: 100%; height: 340px; display: block; }
-
-    .controls-grid {
+    .controls-bar {
       display: grid;
-      grid-template-columns: 1fr 260px 1fr;
-      gap: 10px;
+      grid-template-columns: 1fr auto auto;
+      gap: 12px;
+      align-items: center;
+      padding: 14px 18px;
+      background: rgba(12, 9, 5, 0.92);
+      border-top: 1px solid rgba(245, 195, 76, 0.25);
     }
-    @media (max-width: 860px) { .controls-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 760px) { .controls-bar { grid-template-columns: 1fr; } }
 
-    .panel {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-glow);
-      border-radius: 14px;
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-
-    .panel-title { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
-    .meter-row { display: flex; justify-content: space-between; font-size: 0.73rem; color: var(--text-muted); margin-bottom: 3px; }
-    .meter-row strong { color: var(--text-main); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+    .meter-row { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px; }
+    .meter-row strong { color: var(--accent-gold); }
 
     .track {
-      position: relative; height: 12px; background: #12162b;
-      border-radius: 999px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.1);
+      position: relative; height: 14px; background: #1a1308;
+      border-radius: 999px; overflow: hidden; border: 1px solid rgba(245, 195, 76, 0.35);
     }
     .target-zone {
-      position: absolute; top: 0; bottom: 0; left: 53.7%; width: 18.5%;
-      background: rgba(54, 226, 155, 0.28);
+      position: absolute; top: 0; bottom: 0; left: 57.4%; width: 11.1%;
+      background: rgba(54, 226, 155, 0.3);
       border-left: 2px solid var(--accent-emerald);
       border-right: 2px solid var(--accent-emerald);
     }
-    .fill { height: 100%; width: 0%; transition: width 0.06s linear; }
-    .fill-temp { background: linear-gradient(90deg, #3b82f6, #f5b942, #ef4444); }
-    .fill-stab { background: linear-gradient(90deg, #10b981, #36e29b); }
+    .fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #b45309, #ffd166, #ef4444);
+      transition: width 0.06s linear;
+    }
 
-    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .btn-group { display: flex; gap: 6px; flex-wrap: wrap; }
     .ctrl-btn {
-      padding: 8px 6px; border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      background: #161e38; color: var(--text-main);
-      font-size: 0.76rem; font-weight: 700; cursor: pointer;
+      padding: 9px 13px; border-radius: 10px;
+      border: 1px solid var(--border-gold);
+      background: #2b200e; color: var(--text-main);
+      font-size: 0.8rem; font-weight: 700; cursor: pointer;
     }
     .ctrl-btn:hover { border-color: var(--accent-cyan); }
 
-    .overlay-trophy {
+    .btn-activate {
+      padding: 11px 20px; border-radius: 999px; border: none;
+      font-size: 0.85rem; font-weight: 800; letter-spacing: 0.06em;
+      text-transform: uppercase; background: #332714; color: #8c7a56;
+      cursor: not-allowed;
+    }
+    .btn-activate.ready {
+      cursor: pointer;
+      background: linear-gradient(90deg, #ffd166, #36e29b);
+      color: #0a0704;
+      box-shadow: 0 0 26px rgba(255, 209, 102, 0.55);
+    }
+
+    .overlay-victory {
       position: absolute; inset: 0;
-      background: rgba(6, 8, 18, 0.9);
+      background: radial-gradient(circle at 50% 40%, rgba(45, 31, 10, 0.94), rgba(10, 7, 4, 0.97));
       backdrop-filter: blur(8px);
       display: none; flex-direction: column;
       align-items: center; justify-content: center;
-      text-align: center; padding: 24px; z-index: 10;
+      text-align: center; padding: 28px; z-index: 10;
     }
-    .overlay-trophy.visible { display: flex; }
-    .trophy-icon { font-size: 4rem; margin-bottom: 8px; }
-    .overlay-trophy h2 { font-size: 2rem; color: var(--accent-gold); letter-spacing: 0.1em; margin-bottom: 8px; }
-    .overlay-trophy p { color: var(--text-main); margin-bottom: 18px; max-width: 420px; }
+    .overlay-victory.visible { display: flex; }
+    .trophy { font-size: 4.5rem; margin-bottom: 8px; }
+    .overlay-victory h2 {
+      font-size: 2rem; color: var(--accent-gold);
+      letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 8px;
+    }
+    .overlay-victory p { color: var(--text-main); max-width: 460px; margin-bottom: 20px; line-height: 1.5; }
     .btn-primary {
-      background: linear-gradient(90deg, #f5b942, #36e29b);
-      color: #060812; border: none; padding: 12px 26px;
+      background: linear-gradient(90deg, #ffd166, #36e29b);
+      color: #0a0704; border: none; padding: 12px 28px;
       border-radius: 999px; font-weight: 800; cursor: pointer;
     }
   </style>
 </head>
 <body>
   <div class="header">
-    <h1>Ultimate Celestial Forge Challenge</h1>
-    <p>Complete every objective across moving rails, retrograde arms, and dual furnaces to earn the Engineer Trophy</p>
+    <h1>Legendary Golden Celestial Forge</h1>
+    <p>Stabilize all charged nodes, planetary arms, and bellows heat to activate the central engine</p>
   </div>
 
-  <div class="main-wrap">
-    <div class="objectives-bar">
-      <div class="obj-pill" id="objRail"><span>1. Deliver Rail Nodes</span><strong id="objRailVal">0 / 2</strong></div>
-      <div class="obj-pill" id="objValve"><span>2. Match Retrograde Valve</span><strong id="objValveVal">SYNC</strong></div>
-      <div class="obj-pill" id="objFurnace"><span>3. Stabilize Both Furnaces</span><strong id="objFurnaceVal">0.0 / 6.0s</strong></div>
+  <div class="shell">
+    <div class="objectives">
+      <div class="pill" id="objNodes"><span>1. Charged Nodes</span><strong id="objNodesVal">0 / 3</strong></div>
+      <div class="pill" id="objArms"><span>2. Planetary Arms</span><strong id="objArmsVal">UNSYNCED</strong></div>
+      <div class="pill" id="objHeat"><span>3. Engine Heat (1850–2150 K)</span><strong id="objHeatVal">1400 K</strong></div>
     </div>
 
-    <div class="canvas-card">
-      <canvas id="gameCanvas" width="1080" height="340"></canvas>
+    <canvas id="forgeCanvas" width="960" height="400"></canvas>
 
-      <div class="overlay-trophy" id="trophyOverlay">
-        <div class="trophy-icon">&#127942;</div>
-        <h2>Engineer Trophy Earned!</h2>
-        <p>You mastered the moving celestial rails, retrograde planetary arms, and dual furnace pressure &amp; temperature balance!</p>
-        <button class="btn-primary" id="replayBtn" type="button">Play Challenge Again</button>
+    <div class="controls-bar">
+      <div>
+        <div class="meter-row"><span>Central Engine Temperature</span><strong id="tempVal">1400 K</strong></div>
+        <div class="track"><div class="target-zone"></div><div class="fill" id="tempFill"></div></div>
       </div>
+      <div class="btn-group">
+        <button class="ctrl-btn" id="pumpBtn" type="button">Pump [Space]</button>
+        <button class="ctrl-btn" id="ventBtn" type="button">Vent [V]</button>
+        <button class="ctrl-btn" id="syncBtn" type="button">Sync Arms [S]</button>
+      </div>
+      <button class="btn-activate" id="activateBtn" type="button" disabled>Activate Engine [Enter]</button>
     </div>
 
-    <div class="controls-grid">
-      <div class="panel">
-        <div class="panel-title" style="color: #4deeea;">Furnace A (Left)</div>
-        <div>
-          <div class="meter-row"><span>Target: 1750–2250 K</span><strong id="tAVal">1300 K</strong></div>
-          <div class="track"><div class="target-zone"></div><div class="fill fill-temp" id="tAFill"></div></div>
-        </div>
-        <div class="btn-row">
-          <button class="ctrl-btn" id="pumpABtn" type="button">Pump A [1]</button>
-          <button class="ctrl-btn" id="ventABtn" type="button">Vent A [Q]</button>
-        </div>
-      </div>
-
-      <div class="panel" style="justify-content:center;">
-        <div class="panel-title" style="color: #f5b942; text-align:center;">Rails &amp; Valve</div>
-        <div class="btn-row">
-          <button class="ctrl-btn" id="railBtn" type="button">Flip Rail [R]</button>
-          <button class="ctrl-btn" id="valveBtn" type="button">Flip Valve [V]</button>
-        </div>
-        <button class="ctrl-btn" id="eqBtn" type="button" style="border-color:#36e29b; color:#36e29b;">
-          Equalize Furnaces [Space]
-        </button>
-      </div>
-
-      <div class="panel">
-        <div class="panel-title" style="color: #e879f9;">Furnace B (Right)</div>
-        <div>
-          <div class="meter-row"><span>Target: 1750–2250 K</span><strong id="tBVal">1150 K</strong></div>
-          <div class="track"><div class="target-zone"></div><div class="fill fill-temp" id="tBFill"></div></div>
-        </div>
-        <div class="btn-row">
-          <button class="ctrl-btn" id="pumpBBtn" type="button">Pump B [2]</button>
-          <button class="ctrl-btn" id="ventBBtn" type="button">Vent B [W]</button>
-        </div>
-      </div>
+    <div class="overlay-victory" id="victoryOverlay">
+      <div class="trophy">&#127942;</div>
+      <h2>Master Cartographer Trophy</h2>
+      <p>Victory! You awakened the Legendary Golden Celestial Forge by mastering every bellows, planetary arm, and charged node mechanism.</p>
+      <button class="btn-primary" id="replayBtn" type="button">Play Final Stage Again</button>
     </div>
   </div>
 
   <script>
     (() => {
-      const canvas = document.getElementById('gameCanvas');
+      const canvas = document.getElementById('forgeCanvas');
       const ctx = canvas.getContext('2d');
 
       const MIN_TEMP = 300;
       const MAX_TEMP = 3000;
-      const TARGET_MIN = 1750;
-      const TARGET_MAX = 2250;
-      const REQUIRED_STAB = 6.0;
+      const TARGET_MIN = 1850;
+      const TARGET_MAX = 2150;
 
-      let tA = 1300, tB = 1150;
-      let stabTime = 0;
-      let railDir = 1;
-      let valveDir = 1;
-      let armDir = 1;
-      let armAngle = 0;
-      let revTimer = 4.0;
-      let nodesDelivered = 0;
+      let temp = 1400;
+      let armsSynced = false;
+      let angle = 0;
       let won = false;
 
-      let railNodes = [];
+      const nodes = [
+        { x: 210, y: 120, color: '#4deeea', symbol: '+', active: false },
+        { x: 750, y: 120, color: '#ffd166', symbol: '~', active: false },
+        { x: 480, y: 345, color: '#e879f9', symbol: '-', active: false },
+      ];
 
-      function reset() {
-        tA = 1300; tB = 1150; stabTime = 0;
-        railDir = 1; valveDir = 1; armDir = 1;
-        nodesDelivered = 0; won = false;
-        railNodes = [
-          { x: 420, charge: 'cyan', color: '#4deeea', targetSide: 1, done: false },
-          { x: 660, charge: 'amber', color: '#f5b942', targetSide: -1, done: false },
-        ];
-        document.getElementById('trophyOverlay').classList.remove('visible');
+      function pump() { if (!won) temp = Math.min(MAX_TEMP, temp + 150); }
+      function vent() { if (!won) temp = Math.max(MIN_TEMP, temp - 150); }
+      function syncArms() { if (!won) armsSynced = true; }
+      function activateNode(i) { if (!won) nodes[i].active = true; }
+
+      function activateEngine() {
+        if (document.getElementById('activateBtn').disabled || won) return;
+        won = true;
+        document.getElementById('victoryOverlay').classList.add('visible');
       }
 
-      function pumpA() { if (!won) tA = Math.min(MAX_TEMP, tA + (valveDir === armDir ? 190 : 90)); }
-      function ventA() { if (!won) tA = Math.max(MIN_TEMP, tA - 160); }
-      function pumpB() { if (!won) tB = Math.min(MAX_TEMP, tB + (valveDir === armDir ? 190 : 90)); }
-      function ventB() { if (!won) tB = Math.max(MIN_TEMP, tB - 160); }
-      function eq() { if (!won) { const avg = (tA + tB) / 2; tA = avg; tB = avg; } }
-      function flipRail() { railDir *= -1; }
-      function flipValve() { valveDir *= -1; }
+      function reset() {
+        temp = 1400; armsSynced = false; won = false;
+        nodes.forEach((n) => { n.active = false; });
+        document.getElementById('victoryOverlay').classList.remove('visible');
+      }
 
-      document.getElementById('pumpABtn').addEventListener('click', pumpA);
-      document.getElementById('ventABtn').addEventListener('click', ventA);
-      document.getElementById('pumpBBtn').addEventListener('click', pumpB);
-      document.getElementById('ventBBtn').addEventListener('click', ventB);
-      document.getElementById('eqBtn').addEventListener('click', eq);
-      document.getElementById('railBtn').addEventListener('click', flipRail);
-      document.getElementById('valveBtn').addEventListener('click', flipValve);
+      document.getElementById('pumpBtn').addEventListener('click', pump);
+      document.getElementById('ventBtn').addEventListener('click', vent);
+      document.getElementById('syncBtn').addEventListener('click', syncArms);
+      document.getElementById('activateBtn').addEventListener('click', activateEngine);
       document.getElementById('replayBtn').addEventListener('click', reset);
 
+      canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = (e.clientX - rect.left) * (canvas.width / rect.width);
+        const my = (e.clientY - rect.top) * (canvas.height / rect.height);
+        nodes.forEach((n, i) => {
+          if (Math.hypot(mx - n.x, my - n.y) < 32) activateNode(i);
+        });
+      });
+
       window.addEventListener('keydown', (e) => {
-        if (e.code === 'Digit1') pumpA();
-        if (e.code === 'KeyQ') ventA();
-        if (e.code === 'Digit2') pumpB();
-        if (e.code === 'KeyW') ventB();
-        if (e.code === 'KeyR') flipRail();
-        if (e.code === 'KeyV') flipValve();
-        if (e.code === 'Space') { e.preventDefault(); eq(); }
+        if (e.code === 'Space') { e.preventDefault(); pump(); }
+        if (e.code === 'KeyV') vent();
+        if (e.code === 'KeyS') syncArms();
+        if (e.code === 'Digit1') activateNode(0);
+        if (e.code === 'Digit2') activateNode(1);
+        if (e.code === 'Digit3') activateNode(2);
+        if (e.code === 'Enter') activateEngine();
       });
 
       let lastTime = performance.now();
       function loop(now) {
         const dt = Math.min(0.05, (now - lastTime) / 1000);
         lastTime = now;
-        update(dt);
+        angle += (armsSynced ? 1.6 : 0.7) * dt;
+
+        if (!won) {
+          const cool = 22 + ((temp - MIN_TEMP) / 2700) * 45;
+          temp = Math.max(MIN_TEMP, temp - cool * dt);
+        }
+
+        const nCount = nodes.filter((n) => n.active).length;
+        const heatOk = temp >= TARGET_MIN && temp <= TARGET_MAX;
+        const ready = nCount === 3 && armsSynced && heatOk;
+
+        document.getElementById('objNodes').classList.toggle('done', nCount === 3);
+        document.getElementById('objNodesVal').textContent = `${nCount} / 3`;
+        document.getElementById('objArms').classList.toggle('done', armsSynced);
+        document.getElementById('objArmsVal').textContent = armsSynced ? 'SYNCED' : 'UNSYNCED';
+        document.getElementById('objHeat').classList.toggle('done', heatOk);
+        document.getElementById('objHeatVal').textContent = `${Math.round(temp)} K`;
+
+        document.getElementById('tempVal').textContent = `${Math.round(temp)} K`;
+        document.getElementById('tempFill').style.width = `${(((temp - MIN_TEMP) / 2700) * 100).toFixed(1)}%`;
+
+        const actBtn = document.getElementById('activateBtn');
+        actBtn.disabled = !ready;
+        actBtn.classList.toggle('ready', ready);
+
         render();
         requestAnimationFrame(loop);
       }
 
-      function update(dt) {
-        revTimer -= dt;
-        if (revTimer <= 0 && !won) {
-          armDir *= -1;
-          revTimer = 3.5 + Math.random() * 2.5;
-        }
-        armAngle += armDir * 1.4 * dt;
-
-        if (!won) {
-          // Moving rail nodes
-          for (const n of railNodes) {
-            if (n.done) continue;
-            n.x += railDir * 85 * dt;
-            if (n.x <= 140) {
-              if (n.targetSide === -1) { n.done = true; nodesDelivered++; }
-              else n.x = 145;
-            }
-            if (n.x >= 940) {
-              if (n.targetSide === 1) { n.done = true; nodesDelivered++; }
-              else n.x = 935;
-            }
-          }
-
-          // Cooling & conduction
-          tA = Math.max(MIN_TEMP, tA - (32 + ((tA - MIN_TEMP) / 2700) * 60) * dt);
-          tB = Math.max(MIN_TEMP, tB - (32 + ((tB - MIN_TEMP) / 2700) * 60) * dt);
-          const flow = (tA - tB) * 0.14 * dt;
-          tA -= flow; tB += flow;
-
-          const bothOk = tA >= TARGET_MIN && tA <= TARGET_MAX && tB >= TARGET_MIN && tB <= TARGET_MAX;
-          if (bothOk) stabTime = Math.min(REQUIRED_STAB, stabTime + dt);
-
-          const valveMatched = valveDir === armDir;
-          if (nodesDelivered === 2 && stabTime >= REQUIRED_STAB) {
-            won = true;
-            document.getElementById('trophyOverlay').classList.add('visible');
-          }
-
-          document.getElementById('objRail').classList.toggle('done', nodesDelivered === 2);
-          document.getElementById('objRailVal').textContent = `${nodesDelivered} / 2`;
-          document.getElementById('objValve').classList.toggle('done', valveMatched);
-          document.getElementById('objValveVal').textContent = valveMatched ? 'MATCHED' : 'FLIP [V]';
-          document.getElementById('objFurnace').classList.toggle('done', stabTime >= REQUIRED_STAB);
-          document.getElementById('objFurnaceVal').textContent = `${stabTime.toFixed(1)} / ${REQUIRED_STAB.toFixed(1)}s`;
-        }
-
-        document.getElementById('tAVal').textContent = `${Math.round(tA)} K`;
-        document.getElementById('tAFill').style.width = `${(((tA - MIN_TEMP) / 2700) * 100).toFixed(1)}%`;
-        document.getElementById('tBVal').textContent = `${Math.round(tB)} K`;
-        document.getElementById('tBFill').style.width = `${(((tB - MIN_TEMP) / 2700) * 100).toFixed(1)}%`;
-      }
-
       function render() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const cx = 480;
+        const cy = 195;
 
-        // Top Moving Rail
-        ctx.fillStyle = '#182038';
-        ctx.strokeStyle = '#334155';
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.roundRect(120, 62, 840, 18, 9); ctx.fill(); ctx.stroke();
-
-        // Left Amber Dock & Right Cyan Dock
-        drawDock(125, 71, '#f5b942', '~');
-        drawDock(955, 71, '#4deeea', '+');
-
-        for (const n of railNodes) {
-          if (n.done) continue;
-          ctx.fillStyle = n.color;
-          ctx.beginPath(); ctx.arc(n.x, 71, 16, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#060812';
-          ctx.font = 'bold 16px Segoe UI, sans-serif';
-          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText(n.charge === 'cyan' ? '+' : '~', n.x, 72);
-        }
-
-        // Conduit connecting Furnace A & B
-        ctx.strokeStyle = '#475569';
-        ctx.lineWidth = 6;
-        ctx.beginPath(); ctx.moveTo(260, 225); ctx.lineTo(820, 225); ctx.stroke();
-
-        // Retrograde Arms at center
-        [0, Math.PI].forEach((off) => {
-          const a = armAngle + off;
-          const ax = 540 + Math.cos(a) * 82;
-          const ay = 225 + Math.sin(a) * 82;
-          ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 4;
-          ctx.beginPath(); ctx.moveTo(540, 225); ctx.lineTo(ax, ay); ctx.stroke();
-          ctx.fillStyle = armDir === 1 ? '#4deeea' : '#e879f9';
-          ctx.beginPath(); ctx.arc(ax, ay, 10, 0, Math.PI * 2); ctx.fill();
+        // Conduits to Charged Nodes
+        nodes.forEach((n) => {
+          ctx.strokeStyle = n.active ? n.color : 'rgba(255, 209, 102, 0.22)';
+          ctx.lineWidth = n.active ? 4 : 2;
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(n.x, n.y); ctx.stroke();
         });
 
-        // Furnaces
-        drawFurnace(260, 225, tA, '#4deeea', 'FURNACE A');
-        drawFurnace(820, 225, tB, '#e879f9', 'FURNACE B');
+        // Golden Celestial Rings
+        [145, 106, 68].forEach((r, i) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(angle * (i % 2 === 0 ? 1 : -1.25));
+          ctx.strokeStyle = armsSynced ? '#ffd166' : 'rgba(255, 209, 102, 0.45)';
+          ctx.lineWidth = i === 0 ? 5 : 3;
+          ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+
+          ctx.fillStyle = ['#4deeea', '#ffd166', '#e879f9'][i];
+          ctx.beginPath(); ctx.arc(r, 0, 9, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        });
+
+        // Central Golden Engine Core
+        ctx.save();
+        ctx.beginPath(); ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+        ctx.fillStyle = '#fff3b0';
+        ctx.shadowColor = '#ffd166';
+        ctx.shadowBlur = 24 + (temp / MAX_TEMP) * 32;
+        ctx.fill();
+        ctx.restore();
+
+        // Charged Nodes
+        nodes.forEach((n) => {
+          ctx.save();
+          ctx.beginPath(); ctx.arc(n.x, n.y, 24, 0, Math.PI * 2);
+          ctx.fillStyle = n.active ? n.color : '#21180b';
+          if (n.active) { ctx.shadowColor = n.color; ctx.shadowBlur = 20; }
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = n.active ? '#fff' : n.color;
+          ctx.stroke();
+
+          ctx.fillStyle = n.active ? '#0a0704' : n.color;
+          ctx.font = 'bold 20px Segoe UI, sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(n.symbol, n.x, n.y + 1);
+          ctx.restore();
+        });
       }
 
-      function drawDock(x, y, col, sym) {
-        ctx.fillStyle = '#0b1020'; ctx.strokeStyle = col; ctx.lineWidth = 3.5;
-        ctx.beginPath(); ctx.arc(x, y, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = col; ctx.font = 'bold 16px Segoe UI, sans-serif';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(sym, x, y + 1);
-      }
-
-      function drawFurnace(cx, cy, t, col, label) {
-        const ok = t >= TARGET_MIN && t <= TARGET_MAX;
-        ctx.fillStyle = '#1b2038';
-        ctx.strokeStyle = ok ? '#36e29b' : col;
-        ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.arc(cx, cy, 48, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 12px Segoe UI, sans-serif';
-        ctx.textAlign = 'center'; ctx.fillText(label, cx, cy - 5);
-        ctx.fillStyle = col; ctx.fillText(`${Math.round(t)} K`, cx, cy + 14);
-      }
-
-      reset();
       requestAnimationFrame(loop);
     })();
   </script>
