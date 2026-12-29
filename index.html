@@ -3,17 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Charged Node &amp; Rail Puzzle — Mechanical Arm</title>
+  <title>Celestial Gear System — Planetary Arms &amp; Forge</title>
   <style>
     :root {
-      --bg-deep: #070913;
-      --bg-panel: rgba(14, 18, 36, 0.88);
+      --bg-deep: #060812;
+      --bg-panel: rgba(13, 17, 34, 0.86);
       --border-glow: rgba(130, 170, 255, 0.25);
       --text-main: #e8eefc;
       --text-muted: #8b9bb8;
+      --accent-gold: #f5b942;
       --accent-cyan: #4deeea;
-      --accent-amber: #f5b942;
-      --accent-magenta: #e879f9;
       --accent-emerald: #36e29b;
       --accent-crimson: #ff4d6d;
     }
@@ -26,7 +25,7 @@
     }
 
     body {
-      background: radial-gradient(circle at 50% 30%, #141a38 0%, var(--bg-deep) 78%);
+      background: radial-gradient(circle at 50% 35%, #141a3a 0%, var(--bg-deep) 78%);
       color: var(--text-main);
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       min-height: 100vh;
@@ -46,7 +45,7 @@
       font-size: 1.65rem;
       letter-spacing: 0.12em;
       text-transform: uppercase;
-      background: linear-gradient(90deg, #4deeea, #f5b942, #e879f9);
+      background: linear-gradient(90deg, #fceabb, #f5b942, #4deeea);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -57,99 +56,221 @@
       margin-top: 4px;
     }
 
-    .puzzle-shell {
-      position: relative;
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 18px;
       width: 100%;
-      max-width: 820px;
+      max-width: 1100px;
+    }
+
+    @media (max-width: 880px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .canvas-card {
+      position: relative;
       background: var(--bg-panel);
       border: 1px solid var(--border-glow);
       border-radius: 16px;
       overflow: hidden;
-      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6);
     }
 
-    .top-bar {
+    canvas#gearCanvas {
+      width: 100%;
+      height: 470px;
+      display: block;
+    }
+
+    .top-overlay {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      right: 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 18px;
-      background: rgba(8, 11, 24, 0.75);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      gap: 12px;
-      flex-wrap: wrap;
+      pointer-events: none;
     }
 
-    .stats {
+    .badge {
+      background: rgba(10, 13, 28, 0.8);
+      border: 1px solid rgba(245, 185, 66, 0.35);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      color: var(--accent-gold);
+      letter-spacing: 0.06em;
+    }
+
+    .sound-btn {
+      pointer-events: auto;
+      background: rgba(10, 13, 28, 0.8);
+      border: 1px solid var(--border-glow);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .controls-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-glow);
+      border-radius: 16px;
+      padding: 16px;
       display: flex;
-      gap: 18px;
-      font-size: 0.85rem;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .meter-box {
+      background: rgba(7, 9, 20, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .meter-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+
+    .meter-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
       color: var(--text-muted);
     }
 
-    .stats strong {
-      color: var(--text-main);
+    .meter-value {
+      font-size: 1.15rem;
+      font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
 
-    .actions {
-      display: flex;
+    .track {
+      position: relative;
+      height: 15px;
+      background: #12162b;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .target-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 55.55%;
+      width: 14.81%;
+      background: rgba(54, 226, 155, 0.28);
+      border-left: 2px solid var(--accent-emerald);
+      border-right: 2px solid var(--accent-emerald);
+      z-index: 2;
+    }
+
+    .fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.06s linear;
+    }
+
+    .fill-temp {
+      background: linear-gradient(90deg, #3b82f6, #f59e0b, #ef4444);
+    }
+
+    .fill-sync {
+      background: linear-gradient(90deg, #0ea5e9, #36e29b);
+    }
+
+    .status-text {
+      margin-top: 5px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .arm-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
 
-    .btn {
-      background: rgba(24, 31, 60, 0.9);
-      border: 1px solid var(--border-glow);
+    .ctrl-btn {
+      padding: 11px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: linear-gradient(145deg, #1e294a, #0f172a);
       color: var(--text-main);
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
+      font-size: 0.82rem;
+      font-weight: 700;
       cursor: pointer;
-      transition: border-color 0.2s, transform 0.1s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: transform 0.08s, border-color 0.2s;
     }
 
-    .btn:hover {
+    .ctrl-btn:hover {
       border-color: var(--accent-cyan);
     }
 
-    .btn:active {
+    .ctrl-btn:active {
       transform: scale(0.96);
     }
 
-    canvas#puzzleCanvas {
-      width: 100%;
-      height: 460px;
-      display: block;
+    .ctrl-btn span.sub {
+      font-size: 0.68rem;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .btn-activate {
+      padding: 14px;
+      border-radius: 12px;
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: not-allowed;
+      background: #1e293b;
+      color: #64748b;
+      transition: all 0.25s;
+    }
+
+    .btn-activate.ready {
       cursor: pointer;
+      background: linear-gradient(90deg, #10b981, #06b6d4);
+      color: #041014;
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.45);
     }
 
-    .status-bar {
-      padding: 10px 18px;
-      background: rgba(8, 11, 24, 0.8);
+    .btn-activate.ready:hover {
+      transform: scale(1.02);
+    }
+
+    .hints {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.4;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.82rem;
-    }
-
-    #statusMsg {
-      color: var(--accent-cyan);
-      font-weight: 600;
-    }
-
-    #statusMsg.error {
-      color: var(--accent-crimson);
-    }
-
-    #statusMsg.success {
-      color: var(--accent-emerald);
+      padding-top: 8px;
     }
 
     .overlay-complete {
       position: absolute;
       inset: 0;
-      background: rgba(7, 9, 19, 0.86);
+      background: rgba(6, 8, 18, 0.86);
       backdrop-filter: blur(8px);
       display: none;
       flex-direction: column;
@@ -174,128 +295,134 @@
 
     .overlay-complete p {
       color: var(--text-main);
+      max-width: 380px;
       margin-bottom: 18px;
       font-size: 0.95rem;
     }
 
-    .btn-primary {
-      background: linear-gradient(90deg, #10b981, #06b6d4);
-      color: #041014;
+    .btn-reset {
+      background: linear-gradient(90deg, #f5b942, #4deeea);
+      color: #060812;
       border: none;
-      padding: 11px 26px;
+      padding: 11px 24px;
       border-radius: 999px;
       font-weight: 700;
-      font-size: 0.95rem;
       cursor: pointer;
     }
   </style>
 </head>
 <body>
   <div class="header">
-    <h1>Charged Node &amp; Rail Puzzle</h1>
-    <p>Use the mechanical arm to place all charged nodes into their matching target slots. Identical nodes cannot share a rail.</p>
+    <h1>Celestial Gear System</h1>
+    <p>Synchronize the planetary arms to drive the bellows, stabilize forge heat, and activate the machine</p>
   </div>
 
-  <div class="puzzle-shell">
-    <div class="top-bar">
-      <div class="stats">
-        <span>Level: <strong id="levelVal">1</strong></span>
-        <span>Moves: <strong id="movesVal">0</strong></span>
-        <span>Placed: <strong id="placedVal">0 / 6</strong></span>
+  <div class="layout">
+    <div class="canvas-card">
+      <div class="top-overlay">
+        <div class="badge" id="phaseBadge">PHASE 1: CELESTIAL ALIGNMENT</div>
+        <button class="sound-btn" id="soundBtn" type="button">Sound: ON</button>
       </div>
-      <div class="actions">
-        <button class="btn" id="resetBtn" type="button">Reset</button>
-        <button class="btn" id="soundBtn" type="button">Sound: ON</button>
+      <canvas id="gearCanvas" width="740" height="470"></canvas>
+
+      <div class="overlay-complete" id="completeOverlay">
+        <h2>Machine Activated</h2>
+        <p id="completeMsg">The celestial gears and planetary arms are in harmony. Phase complete!</p>
+        <button class="btn-reset" id="resetBtn" type="button">Next Phase</button>
       </div>
     </div>
 
-    <canvas id="puzzleCanvas" width="820" height="460"></canvas>
+    <div class="controls-panel">
+      <!-- Arm Synchronization -->
+      <div class="meter-box">
+        <div class="meter-header">
+          <span class="meter-label">Arm Synchronization</span>
+          <span class="meter-value" id="syncValue">0%</span>
+        </div>
+        <div class="track">
+          <div class="fill fill-sync" id="syncFill"></div>
+        </div>
+        <div class="status-text" id="syncStatus" style="color: #f5b942;">Out of Sync</div>
+      </div>
 
-    <div class="status-bar">
-      <span id="statusMsg">Click any charged node to pick it up with the mechanical arm.</span>
-      <span style="color: var(--text-muted);">Rule: No two identical charges on the same rail</span>
-    </div>
+      <!-- Forge Temperature -->
+      <div class="meter-box">
+        <div class="meter-header">
+          <span class="meter-label">Forge Temperature</span>
+          <span class="meter-value" id="tempValue">900 K</span>
+        </div>
+        <div class="track">
+          <div class="target-zone"></div>
+          <div class="fill fill-temp" id="tempFill"></div>
+        </div>
+        <div class="status-text" id="tempStatus" style="color: #60a5fa;">Too Cold (1800–2200 K)</div>
+      </div>
 
-    <div class="overlay-complete" id="completeOverlay">
-      <h2>Puzzle Complete</h2>
-      <p id="completeMsg">All charged nodes are aligned on their target rails!</p>
-      <button class="btn-primary" id="nextBtn" type="button">Next Level</button>
+      <!-- Planetary Arm Controls -->
+      <div class="arm-controls">
+        <button class="ctrl-btn" id="nudgeLeftBtn" type="button">
+          <span>Nudge Left Arm</span>
+          <span class="sub">Press [Q] / Click</span>
+        </button>
+        <button class="ctrl-btn" id="nudgeRightBtn" type="button">
+          <span>Nudge Right Arm</span>
+          <span class="sub">Press [E] / Click</span>
+        </button>
+      </div>
+
+      <button class="btn-activate" id="activateBtn" type="button" disabled>
+        Activate Machine
+      </button>
+
+      <div class="hints">
+        <strong>Instructions:</strong><br />
+        1. Use <strong>Nudge Left/Right Arm</strong> (`Q` / `E`) to align both planetary arms.<br />
+        2. Synchronized arms pump the bellows together, raising and stabilizing the forge heat (`1800–2200 K`).<br />
+        3. Once synced &amp; heated, click <strong>Activate Machine</strong> (`Space`) to complete the phase.
+      </div>
     </div>
   </div>
 
   <script>
     (() => {
-      const canvas = document.getElementById('puzzleCanvas');
+      const canvas = document.getElementById('gearCanvas');
       const ctx = canvas.getContext('2d');
 
-      const levelValEl = document.getElementById('levelVal');
-      const movesValEl = document.getElementById('movesVal');
-      const placedValEl = document.getElementById('placedVal');
-      const statusMsgEl = document.getElementById('statusMsg');
-      const resetBtn = document.getElementById('resetBtn');
-      const soundBtn = document.getElementById('soundBtn');
+      const syncValueEl = document.getElementById('syncValue');
+      const syncFillEl = document.getElementById('syncFill');
+      const syncStatusEl = document.getElementById('syncStatus');
+      const tempValueEl = document.getElementById('tempValue');
+      const tempFillEl = document.getElementById('tempFill');
+      const tempStatusEl = document.getElementById('tempStatus');
+      const nudgeLeftBtn = document.getElementById('nudgeLeftBtn');
+      const nudgeRightBtn = document.getElementById('nudgeRightBtn');
+      const activateBtn = document.getElementById('activateBtn');
       const completeOverlay = document.getElementById('completeOverlay');
       const completeMsg = document.getElementById('completeMsg');
-      const nextBtn = document.getElementById('nextBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const phaseBadge = document.getElementById('phaseBadge');
+      const soundBtn = document.getElementById('soundBtn');
 
-      const CHARGES = {
-        cyan: { color: '#4deeea', symbol: '+', label: 'Cyan (+)' },
-        amber: { color: '#f5b942', symbol: '~', label: 'Amber (~)' },
-        magenta: { color: '#e879f9', symbol: '-', label: 'Magenta (-)' },
-      };
+      const MIN_TEMP = 300;
+      const MAX_TEMP = 3000;
+      const TARGET_MIN = 1800;
+      const TARGET_MAX = 2200;
 
-      // 3 Rails, 3 Slots each (9 slots total)
-      const RAIL_Y = [175, 275, 375];
-      const SLOT_X = [220, 410, 600];
-
-      const LEVELS = [
-        {
-          // Initial: 6 nodes placed, no identical charges on same rail
-          initial: [
-            ['cyan', 'amber', null],
-            ['magenta', null, 'cyan'],
-            ['amber', 'magenta', null],
-          ],
-          // Target: each rail has 1 of each or specific target slots
-          target: [
-            ['amber', 'cyan', null],
-            ['cyan', 'magenta', null],
-            ['magenta', null, 'amber'],
-          ],
-        },
-        {
-          initial: [
-            ['magenta', null, 'amber'],
-            ['cyan', 'magenta', null],
-            [null, 'amber', 'cyan'],
-          ],
-          target: [
-            ['cyan', 'amber', null],
-            ['amber', null, 'magenta'],
-            ['magenta', 'cyan', null],
-          ],
-        },
-      ];
-
-      let levelIdx = 0;
-      let grid = [];
-      let targetGrid = [];
-      let moves = 0;
-      let heldNode = null;
+      let phase = 1;
+      let sunAngle = 0;
+      let leftArmPhase = 0.2;
+      let rightArmPhase = 2.4; // starts out of sync
+      let temp = 900;
+      let phaseComplete = false;
       let soundEnabled = true;
       let audioCtx = null;
-      let errorFlash = 0;
 
-      // Mechanical Arm state
-      const arm = {
-        x: 410,
-        y: 80,
-        targetX: 410,
-        targetY: 80,
-        busy: false,
-        phase: 'idle', // 'idle' | 'move' | 'grab' | 'return'
-        pendingAction: null,
-      };
+      const stars = Array.from({ length: 70 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.5 + 0.4,
+        twinkle: Math.random() * Math.PI * 2,
+      }));
 
       function initAudio() {
         if (!audioCtx && soundEnabled) {
@@ -304,131 +431,69 @@
         }
       }
 
-      function playTone(freq, duration, type = 'sine', vol = 0.12) {
+      function playChime() {
         if (!soundEnabled || !audioCtx) return;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.value = freq;
-        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + duration);
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.value = freq;
+          const start = audioCtx.currentTime + i * 0.08;
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(0.14, start + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.6);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(start);
+          osc.stop(start + 0.62);
+        });
       }
 
-      function loadLevel(idx) {
-        levelIdx = idx % LEVELS.length;
-        const lvl = LEVELS[levelIdx];
-        grid = lvl.initial.map((row) => [...row]);
-        targetGrid = lvl.target.map((row) => [...row]);
-        moves = 0;
-        heldNode = null;
-        arm.x = 410;
-        arm.y = 80;
-        arm.targetX = 410;
-        arm.targetY = 80;
-        arm.busy = false;
-        arm.phase = 'idle';
-        arm.pendingAction = null;
-        completeOverlay.classList.remove('visible');
-        setStatus('Click any charged node to pick it up with the mechanical arm.');
-        updateUI();
-      }
-
-      function setStatus(msg, type = '') {
-        statusMsgEl.textContent = msg;
-        statusMsgEl.className = type;
-      }
-
-      function updateUI() {
-        levelValEl.textContent = levelIdx + 1;
-        movesValEl.textContent = moves;
-
-        let placed = 0;
-        let total = 0;
-        for (let r = 0; r < 3; r++) {
-          for (let c = 0; c < 3; c++) {
-            if (targetGrid[r][c]) {
-              total++;
-              if (grid[r][c] === targetGrid[r][c]) placed++;
-            }
-          }
-        }
-        placedValEl.textContent = `${placed} / ${total}`;
-
-        if (placed === total && !heldNode) {
-          completeMsg.textContent = `Level ${levelIdx + 1} solved in ${moves} moves!`;
-          completeOverlay.classList.add('visible');
-          playTone(660, 0.35, 'triangle', 0.15);
-        }
-      }
-
-      function hasIdenticalChargeOnRail(railIdx, charge) {
-        return grid[railIdx].some((cell) => cell === charge);
-      }
-
-      canvas.addEventListener('click', (e) => {
-        initAudio();
-        if (arm.busy || completeOverlay.classList.contains('visible')) return;
-
-        const rect = canvas.getBoundingClientRect();
-        const scaleX = canvas.width / rect.width;
-        const scaleY = canvas.height / rect.height;
-        const mx = (e.clientX - rect.left) * scaleX;
-        const my = (e.clientY - rect.top) * scaleY;
-
-        for (let r = 0; r < 3; r++) {
-          for (let c = 0; c < 3; c++) {
-            const sx = SLOT_X[c];
-            const sy = RAIL_Y[r];
-            if (Math.hypot(mx - sx, my - sy) < 34) {
-              handleSlotClick(r, c);
-              return;
-            }
-          }
-        }
-      });
-
-      function handleSlotClick(r, c) {
-        if (!heldNode) {
-          // Pick up node
-          if (!grid[r][c]) {
-            setStatus('That slot is empty. Select a charged node to pick up.', 'error');
-            return;
-          }
-          startArmAction(r, c, 'pickup');
-        } else {
-          // Place node
-          if (grid[r][c]) {
-            setStatus('Slot is occupied! Choose an empty slot.', 'error');
-            playTone(180, 0.18, 'sawtooth', 0.1);
-            return;
-          }
-          if (hasIdenticalChargeOnRail(r, heldNode)) {
-            errorFlash = 0.4;
-            setStatus(`Blocked: Rail ${r + 1} already has a ${CHARGES[heldNode].label} node!`, 'error');
-            playTone(140, 0.25, 'sawtooth', 0.14);
-            return;
-          }
-          startArmAction(r, c, 'place');
-        }
-      }
-
-      function startArmAction(r, c, type) {
-        arm.busy = true;
-        arm.phase = 'move';
-        arm.targetX = SLOT_X[c];
-        arm.targetY = 80;
-        arm.pendingAction = { r, c, type };
-      }
-
-      resetBtn.addEventListener('click', () => loadLevel(levelIdx));
-      nextBtn.addEventListener('click', () => loadLevel(levelIdx + 1));
       soundBtn.addEventListener('click', () => {
         soundEnabled = !soundEnabled;
         soundBtn.textContent = soundEnabled ? 'Sound: ON' : 'Sound: OFF';
+        if (soundEnabled) initAudio();
+      });
+
+      nudgeLeftBtn.addEventListener('click', () => {
+        initAudio();
+        if (!phaseComplete) leftArmPhase += 0.35;
+      });
+
+      nudgeRightBtn.addEventListener('click', () => {
+        initAudio();
+        if (!phaseComplete) rightArmPhase += 0.35;
+      });
+
+      activateBtn.addEventListener('click', () => {
+        if (activateBtn.disabled || phaseComplete) return;
+        phaseComplete = true;
+        completeMsg.textContent = `Phase ${phase} complete! Celestial machine activated at ${Math.round(temp)} K.`;
+        completeOverlay.classList.add('visible');
+        playChime();
+      });
+
+      resetBtn.addEventListener('click', () => {
+        phase += 1;
+        leftArmPhase = Math.random() * Math.PI * 2;
+        rightArmPhase = leftArmPhase + 1.8 + Math.random() * 1.2;
+        temp = 850;
+        phaseComplete = false;
+        completeOverlay.classList.remove('visible');
+        phaseBadge.textContent = `PHASE ${phase}: CELESTIAL ALIGNMENT`;
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'KeyQ') {
+          initAudio();
+          if (!phaseComplete) leftArmPhase += 0.35;
+        } else if (e.code === 'KeyE') {
+          initAudio();
+          if (!phaseComplete) rightArmPhase += 0.35;
+        } else if (e.code === 'Space' && !activateBtn.disabled && !phaseComplete) {
+          e.preventDefault();
+          activateBtn.click();
+        }
       });
 
       let lastTime = performance.now();
@@ -437,179 +502,172 @@
         lastTime = now;
 
         update(dt);
-        render();
+        render(now / 1000);
         requestAnimationFrame(loop);
       }
 
       function update(dt) {
-        if (errorFlash > 0) errorFlash = Math.max(0, errorFlash - dt);
-
-        if (arm.busy && arm.pendingAction) {
-          const speed = 520 * dt;
-          const { r, c, type } = arm.pendingAction;
-
-          if (arm.phase === 'move') {
-            const dx = arm.targetX - arm.x;
-            if (Math.abs(dx) <= speed) {
-              arm.x = arm.targetX;
-              arm.phase = 'grab';
-              arm.targetY = RAIL_Y[r] - 28;
-            } else {
-              arm.x += Math.sign(dx) * speed;
-            }
-          } else if (arm.phase === 'grab') {
-            const dy = arm.targetY - arm.y;
-            if (Math.abs(dy) <= speed) {
-              arm.y = arm.targetY;
-              if (type === 'pickup') {
-                heldNode = grid[r][c];
-                grid[r][c] = null;
-                setStatus(`Holding ${CHARGES[heldNode].label}. Click an empty slot to place it.`);
-                playTone(440, 0.12, 'sine', 0.1);
-              } else {
-                grid[r][c] = heldNode;
-                heldNode = null;
-                moves++;
-                setStatus('Node placed! Select another node to move.', 'success');
-                playTone(540, 0.12, 'sine', 0.1);
-              }
-              arm.phase = 'return';
-              arm.targetY = 80;
-            } else {
-              arm.y += Math.sign(dy) * speed;
-            }
-          } else if (arm.phase === 'return') {
-            const dy = arm.targetY - arm.y;
-            if (Math.abs(dy) <= speed) {
-              arm.y = arm.targetY;
-              arm.busy = false;
-              arm.phase = 'idle';
-              arm.pendingAction = null;
-              updateUI();
-            } else {
-              arm.y += Math.sign(dy) * speed;
-            }
-          }
+        sunAngle += 0.9 * dt;
+        if (!phaseComplete) {
+          leftArmPhase += 1.4 * dt;
+          rightArmPhase += 1.4 * dt;
         }
+
+        // Compute synchronization (0..1)
+        let diff = Math.abs((leftArmPhase - rightArmPhase) % (Math.PI * 2));
+        if (diff > Math.PI) diff = Math.PI * 2 - diff;
+        const sync = Math.max(0, 1 - diff / Math.PI);
+
+        // Synchronized arms pump bellows and stabilize temp around 2000 K
+        const targetEquilibrium = 800 + sync * 1220; // 2020 K when 100% synced
+        temp += (targetEquilibrium - temp) * 0.75 * dt;
+
+        // UI Updates
+        const syncPct = Math.round(sync * 100);
+        syncValueEl.textContent = `${syncPct}%`;
+        syncFillEl.style.width = `${syncPct}%`;
+
+        if (syncPct >= 85) {
+          syncStatusEl.textContent = 'Synchronized!';
+          syncStatusEl.style.color = '#36e29b';
+        } else {
+          syncStatusEl.textContent = 'Out of Sync — Nudge Arms';
+          syncStatusEl.style.color = '#f5b942';
+        }
+
+        const tempPct = ((temp - MIN_TEMP) / (MAX_TEMP - MIN_TEMP)) * 100;
+        tempValueEl.textContent = `${Math.round(temp)} K`;
+        tempFillEl.style.width = `${tempPct.toFixed(1)}%`;
+
+        const tempStable = temp >= TARGET_MIN && temp <= TARGET_MAX;
+        if (temp < TARGET_MIN) {
+          tempStatusEl.textContent = 'Too Cold (1800–2200 K)';
+          tempStatusEl.style.color = '#60a5fa';
+        } else if (temp > TARGET_MAX) {
+          tempStatusEl.textContent = 'Overheating!';
+          tempStatusEl.style.color = '#ff4d6d';
+        } else {
+          tempStatusEl.textContent = 'Stable Celestial Heat!';
+          tempStatusEl.style.color = '#36e29b';
+        }
+
+        const ready = syncPct >= 85 && tempStable;
+        activateBtn.disabled = !ready;
+        activateBtn.classList.toggle('ready', ready);
       }
 
-      function render() {
+      function render(t) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        // Overhead Gantry Track for Mechanical Arm
-        ctx.fillStyle = '#1e293b';
-        ctx.fillRect(100, 32, 620, 12);
-        ctx.strokeStyle = '#475569';
-        ctx.strokeRect(100, 32, 620, 12);
-
-        // Draw 3 Rails
-        for (let r = 0; r < 3; r++) {
-          const y = RAIL_Y[r];
-          ctx.fillStyle = '#182038';
-          ctx.strokeStyle = '#334155';
-          ctx.lineWidth = 2;
+        // Stars
+        for (const s of stars) {
+          const alpha = 0.3 + 0.45 * Math.sin(t * 2 + s.twinkle);
+          ctx.fillStyle = `rgba(210, 228, 255, ${alpha})`;
           ctx.beginPath();
-          ctx.roundRect(120, y - 8, 580, 16, 8);
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
           ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = '#64748b';
-          ctx.font = 'bold 12px Segoe UI, sans-serif';
-          ctx.textAlign = 'right';
-          ctx.fillText(`RAIL ${r + 1}`, 105, y + 4);
-
-          // Draw Slots
-          for (let c = 0; c < 3; c++) {
-            const x = SLOT_X[c];
-            const target = targetGrid[r][c];
-            const current = grid[r][c];
-
-            // Slot ring
-            ctx.beginPath();
-            ctx.arc(x, y, 26, 0, Math.PI * 2);
-            ctx.fillStyle = '#0b1020';
-            ctx.fill();
-            ctx.lineWidth = target ? 3 : 1.5;
-            ctx.strokeStyle = target ? CHARGES[target].color : '#334155';
-            if (target) ctx.setLineDash([5, 4]);
-            ctx.stroke();
-            ctx.setLineDash([]);
-
-            // Target indicator symbol
-            if (target && !current) {
-              ctx.fillStyle = CHARGES[target].color;
-              ctx.globalAlpha = 0.35;
-              ctx.font = 'bold 18px Segoe UI, sans-serif';
-              ctx.textAlign = 'center';
-              ctx.textBaseline = 'middle';
-              ctx.fillText(CHARGES[target].symbol, x, y);
-              ctx.globalAlpha = 1;
-            }
-
-            // Placed Node
-            if (current) {
-              drawNode(x, y, current, current === target);
-            }
-          }
         }
 
-        // Draw Mechanical Arm
-        drawMechanicalArm();
-      }
+        const cx = 370;
+        const cy = 200;
 
-      function drawNode(x, y, chargeKey, isMatched) {
-        const info = CHARGES[chargeKey];
-        ctx.save();
+        // Central Sun Gear
+        drawGear(cx, cy, 62, 14, sunAngle, '#f5b942', '#78350f');
+
+        // Left & Right Planetary Gears
+        drawGear(cx - 125, cy + 25, 44, 10, -sunAngle * 1.4, '#4deeea', '#0f172a');
+        drawGear(cx + 125, cy + 25, 44, 10, -sunAngle * 1.4, '#e879f9', '#1e1b4b');
+
+        // Planetary Arms & Bellows
+        drawArmAndBellows(cx - 125, cy + 25, leftArmPhase, -1);
+        drawArmAndBellows(cx + 125, cy + 25, rightArmPhase, 1);
+
+        // Central Celestial Forge Hearth
+        const heatRatio = Math.max(0, Math.min(1, (temp - MIN_TEMP) / (MAX_TEMP - MIN_TEMP)));
+        const glow = ctx.createRadialGradient(cx, 370, 10, cx, 370, 80 + heatRatio * 80);
+        glow.addColorStop(0, `rgba(255, ${Math.floor(140 + heatRatio * 100)}, 60, ${0.3 + heatRatio * 0.55})`);
+        glow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = glow;
         ctx.beginPath();
-        ctx.arc(x, y, 20, 0, Math.PI * 2);
-        ctx.fillStyle = info.color;
-        ctx.shadowColor = info.color;
-        ctx.shadowBlur = isMatched ? 18 : 8;
+        ctx.arc(cx, 370, 160, 0, Math.PI * 2);
         ctx.fill();
 
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = '#475569';
         ctx.lineWidth = 2;
-        ctx.strokeStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.roundRect(cx - 75, 365, 150, 50, 10);
+        ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = '#070913';
-        ctx.font = 'bold 20px Segoe UI, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(info.symbol, x, y + 1);
+        ctx.fillStyle = `rgb(${Math.floor(80 + heatRatio * 175)}, ${Math.floor(40 + heatRatio * 140)}, 40)`;
+        ctx.beginPath();
+        ctx.ellipse(cx, 365, 50, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawGear(x, y, radius, teeth, angle, strokeCol, fillCol) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+
+        ctx.fillStyle = fillCol;
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = 2.5;
+
+        ctx.beginPath();
+        for (let i = 0; i < teeth; i++) {
+          const a1 = (i / teeth) * Math.PI * 2;
+          const a2 = ((i + 0.4) / teeth) * Math.PI * 2;
+          const a3 = ((i + 0.5) / teeth) * Math.PI * 2;
+          const a4 = ((i + 0.9) / teeth) * Math.PI * 2;
+          ctx.lineTo(Math.cos(a1) * radius, Math.sin(a1) * radius);
+          ctx.lineTo(Math.cos(a2) * (radius + 10), Math.sin(a2) * (radius + 10));
+          ctx.lineTo(Math.cos(a3) * (radius + 10), Math.sin(a3) * (radius + 10));
+          ctx.lineTo(Math.cos(a4) * radius, Math.sin(a4) * radius);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 0.35, 0, Math.PI * 2);
+        ctx.stroke();
         ctx.restore();
       }
 
-      function drawMechanicalArm() {
-        // Gantry Carriage
-        ctx.fillStyle = errorFlash > 0 ? '#ff4d6d' : '#94a3b8';
+      function drawArmAndBellows(gx, gy, phaseAngle, side) {
+        const crankX = gx + Math.cos(phaseAngle) * 26;
+        const crankY = gy + Math.sin(phaseAngle) * 26;
+        const bellowsX = 370 + side * 125;
+        const bellowsY = 385;
+
+        // Connecting Planetary Arm
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 5;
         ctx.beginPath();
-        ctx.roundRect(arm.x - 22, 24, 44, 26, 6);
+        ctx.moveTo(crankX, crankY);
+        ctx.lineTo(bellowsX, bellowsY - 20);
+        ctx.stroke();
+
+        // Crank pin
+        ctx.fillStyle = '#f5b942';
+        ctx.beginPath();
+        ctx.arc(crankX, crankY, 5, 0, Math.PI * 2);
         ctx.fill();
 
-        // Telescoping Piston
-        ctx.strokeStyle = '#cbd5e1';
-        ctx.lineWidth = 6;
+        // Bellows compression driven by arm height
+        const compress = (Math.sin(phaseAngle) + 1) * 0.5; // 0..1
+        const h = 36 - compress * 18;
+        ctx.fillStyle = '#2b1d3d';
+        ctx.strokeStyle = '#7c3aed';
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(arm.x, 50);
-        ctx.lineTo(arm.x, arm.y);
+        ctx.roundRect(bellowsX - 28, bellowsY - h, 56, h, 6);
+        ctx.fill();
         ctx.stroke();
-
-        // Claw
-        ctx.strokeStyle = errorFlash > 0 ? '#ff4d6d' : '#f5b942';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.moveTo(arm.x - 16, arm.y + 14);
-        ctx.lineTo(arm.x - 10, arm.y);
-        ctx.lineTo(arm.x + 10, arm.y);
-        ctx.lineTo(arm.x + 16, arm.y + 14);
-        ctx.stroke();
-
-        if (heldNode) {
-          drawNode(arm.x, arm.y + 20, heldNode, false);
-        }
       }
 
-      loadLevel(0);
       requestAnimationFrame(loop);
     })();
   </script>
